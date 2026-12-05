@@ -1,0 +1,589 @@
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600;700&family=Playfair+Display:wght@700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+button,select,summary{min-height:2.75rem}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;transition:background .3s,color .3s}
+/* ============ THEME TOKENS ============ */
+body{--bg:#efe7d3;--bg2:#e7dcc0;--panel:#fbf7ea;--panel2:#f3ecd7;--ink:#20241d;--dim:#5d6353;--faint:#969b87;--accent:#c2541f;--accent2:#2e6e5e;--good:#2e7d46;--warn:#b97d10;--line:#c9bd97;--line-soft:#ddd2ae;--fd:"Barlow Condensed",sans-serif;--fb:"Barlow",sans-serif;--fm:"IBM Plex Mono",monospace;color-scheme:light;background:var(--bg);color:var(--ink);font-family:var(--fb)}
+body[data-theme="plan"]{--bg:#e8ece2;--bg2:#dde3d2;--panel:#f4f6ee;--panel2:#e9ede0;--ink:#22302a;--dim:#5a6a60;--faint:#93a294;--accent:#1f7a6d;--accent2:#c2541f;--good:#1f7a6d;--line:#9db3a4;--line-soft:#c3d2c6;--fd:"Barlow",sans-serif;color-scheme:light}
+body[data-theme="chat"]{--bg:#e6e1d8;--bg2:#ddd6c9;--panel:#f7f4ee;--panel2:#efe9df;--ink:#232720;--dim:#6b6f63;--faint:#a3a294;--accent:#2f6b4f;--accent2:#8a5a2b;--good:#2f6b4f;--line:#cfc8b8;--line-soft:#ddd6c6;--fd:"Barlow",sans-serif;color-scheme:light}
+body[data-theme="deck"]{--bg:#171310;--bg2:#100d0b;--panel:#f6efe1;--panel2:#efe5cf;--ink:#f2ead8;--dim:#a89a80;--faint:#6f6350;--accent:#e4572e;--accent2:#f2b035;--good:#7fc36b;--warn:#f2b035;--line:#3d342a;--line-soft:#2c251d;--fd:"Barlow Condensed",sans-serif;color-scheme:dark}
+body[data-theme="news"]{--bg:#f5f1e6;--bg2:#ede7d5;--panel:#faf7ee;--panel2:#f1ecdc;--ink:#191713;--dim:#5c574a;--faint:#9a937e;--accent:#9c2b1b;--accent2:#1d4e5f;--good:#33691e;--line:#191713;--line-soft:#c9c2ab;--fd:"Playfair Display",Georgia,serif;--fb:"Lora",Georgia,serif;--fm:"IBM Plex Mono",monospace;color-scheme:light}
+.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg2)}
+body[data-theme="route"] .backdrop{background-image:radial-gradient(rgba(32,36,29,.10) 1.2px,transparent 1.7px);background-size:22px 22px;background-color:var(--bg2)}
+body[data-theme="plan"] .backdrop{background-image:linear-gradient(rgba(34,48,42,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(34,48,42,.06) 1px,transparent 1px);background-size:26px 26px;background-color:var(--bg2)}
+body[data-theme="deck"] .backdrop{background:radial-gradient(ellipse at 50% -10%,rgba(228,87,46,.14),transparent 55%),var(--bg2)}
+body[data-theme="news"] .backdrop{background:var(--bg2)}
+.app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:10px 14px 124px}@media(min-width:900px){.app{max-width:780px}}
+.topbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.live-badge{font-family:var(--fm);font-size:11px;color:var(--good);border:1.5px solid currentColor;padding:6px 9px;display:inline-flex;gap:7px;align-items:center;background:var(--panel)}
+.live-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.clock{font-family:var(--fm);font-size:12px;color:var(--dim)}
+.vehicle-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--panel);border:1.5px solid var(--line)}
+.vehicle-switch button{border:1.5px solid transparent;background:transparent;color:var(--dim);font-family:var(--fd);font-weight:700;font-size:16px;cursor:pointer;padding:10px 6px;min-height:52px}
+.vehicle-switch button small{display:block;font-family:var(--fb);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+.vehicle-switch button[aria-pressed="true"]{color:var(--panel);background:var(--accent);border-color:var(--accent)}
+.vehicle-switch button[aria-pressed="true"] small{color:inherit;opacity:.75}
+body[data-theme="deck"] .vehicle-switch button[aria-pressed="true"]{color:#fff}
+.statusline{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 0;font-size:14px;color:var(--dim);font-weight:600}
+.statusline .dot{color:var(--good)}.statusline .dot.off{color:var(--faint)}
+.veh-head{margin:16px 0 2px}.veh-head h1{font-family:var(--fd);font-weight:700;font-size:28px;margin:0;line-height:1.05;overflow-wrap:anywhere}
+.veh-head p{margin:4px 0 0;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+/* Chat + Front Page carry their own headers */
+body[data-theme="chat"] .veh-head,body[data-theme="chat"] .statusline,
+body[data-theme="news"] .veh-head,body[data-theme="news"] .statusline{display:none}
+.stage{margin-top:14px}.visual{display:none}
+body[data-theme="route"] .visual-route{display:block}
+body[data-theme="plan"] .visual-plan{display:block}
+body[data-theme="chat"] .visual-chat{display:block}
+body[data-theme="deck"] .visual-deck{display:block}
+body[data-theme="news"] .visual-news{display:block}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-family:var(--fm)}
+
+/* ============ 1 · ROUTE STRIP ============ */
+.route-frame{background:var(--panel);border:1.5px solid var(--line);padding:14px 0 10px}
+.route-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 16px 10px;flex-wrap:wrap}
+.route-head .t{font-family:var(--fd);font-weight:700;font-size:21px;letter-spacing:.02em}
+.route-head .s{font-family:var(--fm);font-size:11px;color:var(--dim)}
+.route-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:6px 0 4px}
+.route-track{position:relative;display:flex;width:max-content;padding:34px 22px 8px;gap:0}
+.route-track::before{content:"";position:absolute;left:0;right:0;top:52px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 26px,transparent 26px 40px);opacity:.85}
+.route-track::after{content:"";position:absolute;left:0;right:0;top:55px;height:0;border-top:0}
+.rstop{position:relative;width:172px;flex:none;padding:0 12px}
+.rstop::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:var(--panel);border:4px solid var(--accent);z-index:2}
+.rstop.major::before{background:var(--accent);border-color:var(--ink)}
+.rstop .when{position:absolute;top:-26px;left:0;right:0;text-align:center;font-family:var(--fm);font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.rstop .card{margin-top:34px;background:var(--panel2);border:1.5px solid var(--line);padding:10px 11px;min-height:118px}
+.rstop .card h3{margin:0 0 5px;font-family:var(--fd);font-size:16px;font-weight:700;line-height:1.1}
+.rstop .card p{margin:0;font-size:13px;line-height:1.5;color:var(--dim)}
+.rstop .card p b{color:var(--ink)}
+.rsign{display:inline-block;background:var(--accent2);color:#fff;font-family:var(--fm);font-weight:700;font-size:13px;padding:5px 9px;border:2px solid #fff;outline:1.5px solid var(--accent2);margin-top:2px}
+.rsign small{display:block;font-size:9px;font-weight:400;letter-spacing:.12em}
+.road-seg{position:relative;height:12px;background:#d8cda6;border:1.5px solid var(--ink);margin:10px 0 6px}
+.road-seg i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.road-seg .flag{position:absolute;top:-13px;transform:translateX(-50%);font-size:13px;line-height:1}
+.road-seg .now-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--ink);z-index:2}
+.route-legend{display:flex;gap:6px 16px;flex-wrap:wrap;padding:10px 16px 2px;font-family:var(--fm);font-size:11px;color:var(--dim)}
+.route-hint{padding:2px 16px 0;font-size:12px;color:var(--faint);font-style:italic}
+
+/* ============ 2 · TOP-DOWN PLAN ============ */
+.plan-frame{background:var(--panel);border:1.5px solid var(--line);padding:16px}
+.plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding-bottom:10px}
+.plan-head .t{font-family:var(--fd);font-weight:700;font-size:19px}
+.plan-head .r{font-family:var(--fm);font-size:13px;color:var(--dim)}
+.plan-head .r b{color:var(--ink);font-size:16px}
+.plan-stage{position:relative;max-width:330px;margin:20px auto 6px}
+.plan-outside{position:absolute;top:-6px;right:-2px;font-family:var(--fm);font-size:11.5px;color:var(--dim);text-align:right;z-index:5}
+.plan-outside b{display:block;font-size:19px;color:var(--ink)}
+.plan-body{position:relative;height:480px;border:2.5px solid var(--ink);border-radius:120px 120px 34px 34px/90px 90px 30px 30px;background:var(--panel2);overflow:visible}
+.plan-cabin{position:absolute;left:13%;right:13%;top:7%;height:31%;border:2px solid var(--ink);border-radius:70px 70px 14px 14px/46px 46px 10px 10px;background:rgba(31,122,109,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.plan-cabin .k{font-family:var(--fm);font-size:9.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.plan-cabin .v{font-family:var(--fm);font-weight:700;font-size:27px;line-height:1.1}
+.plan-cabin .s{font-size:11.5px;color:var(--dim)}
+.plan-pack{position:absolute;left:17%;right:17%;top:44%;bottom:9%;border:2px solid var(--ink);background:#dfe5d2;overflow:hidden}
+.plan-pack i{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,var(--accent) 0 14px,#1a6a5e 14px 16px)}
+.plan-pack .pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
+.plan-pack .pl .v{font-family:var(--fm);font-weight:700;font-size:30px;color:#12211c;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.plan-pack .pl .k{font-family:var(--fm);font-size:9.5px;letter-spacing:.14em;color:#22302a;text-transform:uppercase;background:rgba(244,246,238,.75);padding:2px 6px}
+.plan-wheel{position:absolute;width:40px;height:76px;background:var(--ink);color:#fff;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4;font-family:var(--fm)}
+.plan-wheel .v{font-weight:700;font-size:14.5px;line-height:1}
+.plan-wheel .k{font-size:8.5px;letter-spacing:.1em;opacity:.75;margin-top:3px}
+.plan-wheel.fl{left:-21px;top:15%}.plan-wheel.fr{right:-21px;top:15%}
+.plan-wheel.rl{left:-21px;bottom:11%}.plan-wheel.rr{right:-21px;bottom:11%}
+.plan-port{position:absolute;left:-9px;bottom:29%;width:17px;height:17px;background:var(--accent2);border:2.5px solid #fff;outline:1.5px solid var(--ink);z-index:4}
+.plan-port-lab{position:absolute;left:10px;bottom:33%;font-family:var(--fm);font-size:10px;color:var(--accent2);font-weight:700;white-space:nowrap;background:var(--panel);padding:2px 5px;border:1px solid var(--accent2);z-index:5}
+.plan-front{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:10px;letter-spacing:.22em;color:var(--faint)}
+.plan-notes{max-width:330px;margin:14px auto 0;border-top:1.5px dashed var(--line);padding-top:10px}
+.plan-notes div{display:flex;gap:9px;font-size:13.5px;line-height:1.55;color:var(--dim);padding:3px 0}
+.plan-notes .n{font-family:var(--fm);font-weight:700;color:var(--accent);flex:none}
+.plan-notes b{color:var(--ink)}
+
+/* ============ 3 · CHAT THREAD ============ */
+.chat-frame{background:var(--panel);border:1.5px solid var(--line);overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--panel2);border-bottom:1.5px solid var(--line)}
+.chat-ava{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:19px;flex:none}
+.chat-head .nm{font-weight:700;font-size:16.5px;line-height:1.15}
+.chat-head .st{font-family:var(--fm);font-size:11.5px;color:var(--dim)}
+.chat-head .st b{color:var(--accent)}
+.chat-flow{padding:16px 13px 8px;display:flex;flex-direction:column;gap:9px}
+.chat-day{align-self:center;font-family:var(--fm);font-size:10.5px;color:var(--faint);background:var(--panel2);border:1px solid var(--line-soft);padding:4px 10px;border-radius:999px;margin-bottom:3px}
+.bubble{max-width:86%;background:#fff;border:1px solid var(--line-soft);border-radius:16px;border-bottom-left-radius:4px;padding:10px 13px;font-size:14.5px;line-height:1.55;color:#232720;box-shadow:0 1px 2px rgba(35,39,32,.07)}
+body[data-theme="chat"] .bubble{background:#fdfcf9}
+.bubble b{font-weight:700}
+.bubble .tm{display:block;text-align:right;font-family:var(--fm);font-size:9.5px;color:var(--faint);margin-top:4px}
+.bubble.sys{align-self:center;background:transparent;border:none;box-shadow:none;color:var(--faint);font-family:var(--fm);font-size:11px;text-align:center;padding:2px 8px}
+.chat-typing{align-self:flex-start;display:flex;gap:5px;padding:11px 14px;background:#fdfcf9;border:1px solid var(--line-soft);border-radius:16px;border-bottom-left-radius:4px}
+.chat-typing i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:tpulse 1.2s ease-in-out infinite}
+.chat-typing i:nth-child(2){animation-delay:.18s}.chat-typing i:nth-child(3){animation-delay:.36s}
+@keyframes tpulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ============ 4 · CARD DECK ============ */
+.deck-frame{background:transparent}
+.deck-card{display:none;background:var(--panel);color:#241c10;border:2px solid var(--line);padding:26px 22px 30px;min-height:342px;position:relative}
+.deck-card.is-active{display:block}
+.deck-card .no{position:absolute;top:16px;right:18px;font-family:var(--fm);font-size:11px;color:#a08c5f;letter-spacing:.12em}
+.deck-card .tag{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.deck-card h2{font-family:var(--fd);font-weight:700;font-size:30px;margin:8px 0 4px;line-height:1.02;color:#241c10}
+.deck-card .big{font-family:var(--fd);font-weight:700;font-size:88px;line-height:.98;color:#241c10}
+.deck-card .big small{font-size:.38em;color:#7a6a45}
+.deck-card p{font-size:15.5px;line-height:1.6;color:#5c5138;margin:10px 0 0;max-width:42ch}
+.deck-card p b{color:#241c10}
+.deck-rows{margin-top:14px;border-top:2px solid #241c10}
+.deck-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #ddd0ab;font-size:15px}
+.deck-row .k{color:#5c5138;font-weight:600}
+.deck-row .v{font-family:var(--fm);font-weight:700;font-size:18px}
+.deck-bar{height:10px;background:#e3d7b4;margin-top:16px;position:relative}
+.deck-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.deck-bar .mk{position:absolute;top:-5px;width:3px;height:20px;background:#241c10;transform:translateX(-50%)}
+.deck-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.deck-btn{scroll-margin-bottom:120px;background:var(--panel);color:#241c10;border:2px solid var(--line);font-family:var(--fd);font-weight:700;font-size:16px;padding:11px 20px;cursor:pointer;min-width:104px}
+.deck-btn:disabled{opacity:.35;cursor:default}
+.deck-dots{display:flex;gap:8px;justify-content:center;flex:1}
+.deck-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim);background:transparent;padding:0;min-height:0;cursor:pointer}
+.deck-dot.on{background:var(--accent2);border-color:var(--accent2)}
+.deck-count{font-family:var(--fm);font-size:11.5px;color:var(--dim);text-align:center;margin-top:10px;letter-spacing:.1em}
+
+/* ============ 5 · FRONT PAGE ============ */
+.news-frame{background:var(--panel);border:2px solid var(--ink);padding:18px 16px 20px}
+.news-mast{text-align:center;border-bottom:3.5px double var(--ink);padding-bottom:12px}
+.news-mast .paper{font-family:var(--fm);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.news-mast h2{font-family:var(--fd);font-weight:900;font-size:37px;margin:5px 0 3px;line-height:1;overflow-wrap:anywhere}
+.news-mast .dateline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--fm);font-size:10.5px;color:var(--dim);border-top:1px solid var(--ink);margin-top:9px;padding-top:7px}
+.news-grid{display:grid;grid-template-columns:1fr;gap:0;margin-top:4px}
+@media(min-width:700px){.news-grid{grid-template-columns:1.65fr 1fr}}
+.news-main{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+@media(min-width:700px){.news-main{padding-right:18px;border-right:1px solid var(--line-soft);border-bottom:none}}
+.news-main h3{font-family:var(--fd);font-weight:900;font-size:29px;line-height:1.08;margin:0 0 8px}
+.news-main .by{font-family:var(--fm);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
+.news-main p{font-size:14.5px;line-height:1.68;margin:0 0 9px;color:#2c2a24}
+.news-main p:first-of-type::first-letter{font-family:var(--fd);font-size:2.6em;float:left;line-height:.85;padding:3px 7px 0 0;font-weight:900}
+.news-side{display:flex;flex-direction:column}
+.news-box{border:2px solid var(--ink);padding:12px 13px;margin-top:14px}
+@media(min-width:700px){.news-box{margin:14px 0 0 16px}}
+.news-box h4{font-family:var(--fm);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 8px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.news-box .fig{font-family:var(--fd);font-weight:900;font-size:44px;line-height:1}
+.news-box .fig small{font-size:.4em}
+.news-box p{font-size:13px;line-height:1.55;margin:7px 0 0;color:var(--dim)}
+.news-story{padding:14px 0 0}
+@media(min-width:700px){.news-story{padding-right:18px}}
+.news-story h3{font-family:var(--fd);font-weight:700;font-size:20px;margin:0 0 6px;line-height:1.15}
+.news-story p{font-size:14px;line-height:1.65;margin:0;color:#2c2a24}
+.news-table{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:12.5px}
+.news-table td{padding:5px 0;border-bottom:1px dotted var(--faint)}
+.news-table td:last-child{text-align:right;font-weight:700}
+.news-table tr:last-child td{border-bottom:none}
+
+/* ============ DETAILS (collapsed long tail, styled per theme) ============ */
+.details-toggle{scroll-margin-bottom:120px;position:relative;z-index:60;width:100%;margin-top:14px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-family:var(--fd);font-weight:700;font-size:15px;padding:13px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+body[data-theme="deck"] .details-toggle{background:#241e16;color:var(--ink)}
+.details{margin-top:12px}.details[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+.card{background:var(--panel);border:1.5px solid var(--line);padding:16px;color:var(--ink)}
+body[data-theme="deck"] .card{background:#241e16}
+.card h2{margin:0 0 10px;font-family:var(--fd);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:15px}.kv:first-of-type{border-top:none}.kv .k{color:var(--dim)}.kv .v{font-family:var(--fm);font-weight:600;text-align:right}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}.stat .v{font-family:var(--fd);font-size:20px;font-weight:700;margin-top:2px}.stat .v small{font-size:12px;color:var(--dim)}
+.tire-list{display:grid;grid-template-columns:1fr;gap:0}
+.tire-rowline{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line-soft);font-size:14.5px}
+.tire-rowline:first-child{border-top:none}
+.tire-rowline .k{color:var(--dim)}.tire-rowline .v{font-family:var(--fm);font-weight:700;font-size:16px}
+.collecting{border:1.5px dashed var(--line-soft);padding:14px;color:var(--dim);font-size:14px;text-align:center;line-height:1.55}.collecting b{color:var(--ink);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.stepper{display:flex;align-items:center;gap:8px}.stepper button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}.stepper .set{font-family:var(--fd);font-size:24px;font-weight:700;min-width:70px;text-align:center}.stepper .set small{display:block;font-size:10px;color:var(--faint)}
+.footnote{margin-top:14px;font-size:12px;color:var(--faint);text-align:center;line-height:1.6}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;width:min(600px,calc(100vw - 20px));background:var(--panel);border:1.5px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+body[data-theme="deck"] .dock{background:#241e16}
+.dock label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-family:var(--fd);font-weight:700;flex:none}
+.dock select{flex:1;appearance:none;background:transparent;border:1.5px solid var(--line);color:var(--ink);font-family:var(--fb);font-weight:700;font-size:16px;padding:10px 14px;cursor:pointer;min-height:48px;width:100%}
+.dock select option{background:#fff;color:#191713}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-theme="route" data-veh="ct">
+<div class="backdrop" aria-hidden="true"></div>
+<main class="app">
+<div class="topbar"><span class="live-badge">Live data as of Dec 4, 2026, 9:05 PM PT</span><span class="clock" id="clock">--:--</span></div>
+<div class="vehicle-switch" role="group" aria-label="Vehicle">
+<button type="button" id="veh-ct" aria-pressed="true">CyberWedgie<small>Cybertruck</small></button>
+<button type="button" id="veh-my" aria-pressed="false">Why not?<small>Model Y</small></button>
+</div>
+<p class="statusline"><span><span class="dot" id="status-dot">●</span> <span data-bind="state">Online</span></span><span data-bind="charging">Disconnected</span><span>Scheduled charge · 9:00 PM</span></p>
+<div class="veh-head"><h1 data-bind="name">CyberWedgie</h1><p><span data-bind="model">Cybertruck</span> · <span data-bind="state">Online</span> · Electric Truck Systems</p></div>
+
+<section class="stage" aria-label="Charge status">
+
+<!-- 1 · ROUTE STRIP -->
+<div class="visual visual-route"><div class="route-frame">
+<div class="route-head"><span class="t">The Road So Far — and Tonight's Leg</span><span class="s">ONE ROAD · READ LEFT → RIGHT</span></div>
+<div class="route-scroll" tabindex="0" aria-label="Journey timeline — scroll sideways">
+<div class="route-track">
+  <div class="rstop"><span class="when">Last stop</span><div class="card"><h3>Last Charge</h3><p data-bind="last">—</p><p style="margin-top:6px">Home wallbox · off-peak rate <b>$0.34/kWh</b></p></div></div>
+  <div class="rstop major"><span class="when">You are here</span><div class="card"><h3>Now · <span data-bind="batt">81</span>%</h3>
+    <div class="road-seg" aria-hidden="true"><i id="route-fill" style="width:81%"></i><span class="flag" id="route-flag" style="left:85%">⚑</span><span class="now-dot" id="route-dot" style="left:81%"></span></div>
+    <p><b><span data-bind="range">244</span> mi</b> of road ahead · ⚑ limit <b><span data-bind="limit">85</span>%</b> · <span data-bind="toLimit">4</span> pts to go</p>
+    <p style="margin-top:5px">Cabin <b><span data-bind="tempIn">78</span>°</b> · outside <b><span data-bind="tempOut">81</span>°</b> · <span data-bind="charging">Disconnected</span></p></div></div>
+  <div class="rstop"><span class="when">Roadside · FL</span><div class="card"><h3>Tire Sign</h3><span class="rsign"><span data-bind="tpFl">52.6</span> PSI<small>FRONT LEFT</small></span><p style="margin-top:8px">Checked at last wake · within spec</p></div></div>
+  <div class="rstop"><span class="when">Roadside · FR</span><div class="card"><h3>Tire Sign</h3><span class="rsign"><span data-bind="tpFr">51.1</span> PSI<small>FRONT RIGHT</small></span><p style="margin-top:8px">Checked at last wake · within spec</p></div></div>
+  <div class="rstop"><span class="when">Roadside · RL</span><div class="card"><h3>Tire Sign</h3><span class="rsign"><span data-bind="tpRl">51.5</span> PSI<small>REAR LEFT</small></span><p style="margin-top:8px">Checked at last wake · within spec</p></div></div>
+  <div class="rstop"><span class="when">Roadside · RR</span><div class="card"><h3>Tire Sign</h3><span class="rsign"><span data-bind="tpRr">51.1</span> PSI<small>REAR RIGHT</small></span><p style="margin-top:8px">Checked at last wake · within spec</p></div></div>
+  <div class="rstop"><span class="when">Tonight</span><div class="card"><h3>9:00 PM Charge Window</h3><p data-bind="countdown">—</p><p style="margin-top:6px">SCE off-peak opens · plug in before nine and the truck does the rest</p></div></div>
+  <div class="rstop major"><span class="when">Destination</span><div class="card"><h3>⚑ <span data-bind="limit">85</span>% — Limit</h3><p>Tonight's destination. The road beyond the flag is tomorrow's driving: <b><span data-bind="range">244</span> mi</b> already in hand.</p></div></div>
+</div>
+</div>
+<div class="route-legend"><span>● stops along one road</span><span>⚑ charge limit</span><span>signs = tire pressure at that stop</span></div>
+<p class="route-hint">The whole dashboard is this road — swipe sideways to travel it.</p>
+</div></div>
+
+<!-- 2 · TOP-DOWN PLAN -->
+<div class="visual visual-plan"><div class="plan-frame">
+<div class="plan-head"><span class="t">Plan View · <span data-bind="model">Cybertruck</span></span><span class="r">Battery <b><span data-bind="batt">81</span>%</b> · <span data-bind="range">244</span> mi · limit <span data-bind="limit">85</span>%</span></div>
+<div class="plan-stage">
+  <div class="plan-front">▲ FRONT</div>
+  <div class="plan-outside">OUTSIDE<b><span data-bind="tempOut">81</span>°F</b>ambient air</div>
+  <div class="plan-body">
+    <div class="plan-cabin"><span class="k">Cabin</span><span class="v"><span data-bind="tempIn">78</span>°F</span><span class="s">inside the glasshouse</span></div>
+    <div class="plan-pack"><i id="plan-fill" style="height:81%"></i><div class="pl"><span class="k">Battery pack · under floor</span><span class="v"><span data-bind="batt">81</span>%</span></div></div>
+    <div class="plan-wheel fl"><span class="v" data-bind="tpFl">52.6</span><span class="k">FL · PSI</span></div>
+    <div class="plan-wheel fr"><span class="v" data-bind="tpFr">51.1</span><span class="k">FR · PSI</span></div>
+    <div class="plan-wheel rl"><span class="v" data-bind="tpRl">51.5</span><span class="k">RL · PSI</span></div>
+    <div class="plan-wheel rr"><span class="v" data-bind="tpRr">51.1</span><span class="k">RR · PSI</span></div>
+    <div class="plan-port" aria-hidden="true"></div><div class="plan-port-lab">CHARGE PORT</div>
+  </div>
+</div>
+<div class="plan-notes">
+  <div><span class="n">N1</span><span>Pack fill is state of charge — <b><span data-bind="toLimit">4</span> pts</b> short of the <b><span data-bind="limit">85</span>%</b> limit line.</span></div>
+  <div><span class="n">N2</span><span>Charge port, left rear quarter — currently <b data-bind="charging">Disconnected</b>. Window opens <b>9:00 PM</b> (<span data-bind="countdownShort">—</span>).</span></div>
+  <div><span class="n">N3</span><span>Last session at the wallbox: <b data-bind="last">—</b></span></div>
+  <div><span class="n">N4</span><span>Link <b data-bind="state">Online</b> · software <b data-bind="sw">—</b></span></div>
+</div>
+</div></div>
+
+<!-- 3 · CHAT THREAD -->
+<div class="visual visual-chat"><div class="chat-frame">
+<div class="chat-head"><div class="chat-ava" aria-hidden="true">EV</div><div><div class="nm" data-bind="name">CyberWedgie</div><div class="st"><b data-bind="state">Online</b> · <span data-bind="batt">81</span>% · <span data-bind="range">244</span> mi · limit <span data-bind="limit">85</span>%</div></div></div>
+<div class="chat-flow">
+  <div class="chat-day">Status report · from your truck</div>
+  <div class="bubble">Hey — last charge session is in the books: <b data-bind="last">—</b>. That was on the home wallbox at the off-peak rate.<span class="tm">last session</span></div>
+  <div class="bubble">Right now I'm sitting at <b><span data-bind="batt">81</span>%</b> with <b><span data-bind="range">244</span> miles</b> ready to go. My limit is set to <b><span data-bind="limit">85</span>%</b>, so there's just <b><span data-bind="toLimit">4</span> points</b> to add tonight.<span class="tm">now</span></div>
+  <div class="bubble" id="chat-tire">Checking tires…<span class="tm">tires</span></div>
+  <div class="bubble">Cabin's at <b><span data-bind="tempIn">78</span>°</b> in here, and it's <b><span data-bind="tempOut">81</span>°</b> outside. Nothing to do — climate is holding.<span class="tm">climate</span></div>
+  <div class="bubble">Tonight's plan: I'm <b data-bind="charging">Disconnected</b> at the moment, and my charge window opens at <b>9:00 PM</b> — <b data-bind="countdown">—</b>. Plug me in before nine and I'll handle the rest at $0.34/kWh.<span class="tm">tonight</span></div>
+  <div class="bubble">Small print: link is <b data-bind="state">Online</b>, running software <b data-bind="sw">—</b>, usable charge <b><span data-bind="usable">81</span>%</b>.<span class="tm">system</span></div>
+  <div class="bubble sys">— end of report · next check-in at the 9 PM window —</div>
+  <div class="chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+</div></div>
+
+<!-- 4 · CARD DECK -->
+<div class="visual visual-deck"><div class="deck-frame">
+  <article class="deck-card is-active"><span class="no">CARD 1 / 6</span><div class="tag">Charge</div><h2>What's in the pack</h2><div class="big"><span data-bind="batt">81</span><small>%</small></div><div class="deck-bar" aria-hidden="true"><i id="deck-fill" style="width:81%"></i><span class="mk" id="deck-mark" style="left:85%"></span></div><p>The black tick is your <b><span data-bind="limit">85</span>% limit</b> — only <b><span data-bind="toLimit">4</span> points</b> left to fill tonight. Currently <b data-bind="charging">Disconnected</b>.</p></article>
+  <article class="deck-card"><span class="no">CARD 2 / 6</span><div class="tag">Range &amp; Limit</div><h2>How far it goes</h2><div class="big"><span data-bind="range">244</span><small> MI</small></div><p>That's the road in hand right now. Tonight's top-up stops at <b><span data-bind="limit">85</span>%</b> by design — the daily limit you set, not a full 100%.</p></article>
+  <article class="deck-card"><span class="no">CARD 3 / 6</span><div class="tag">Tires</div><h2>Four corners, one list</h2><div class="deck-rows">
+    <div class="deck-row"><span class="k">Front left</span><span class="v"><span data-bind="tpFl">52.6</span> psi</span></div>
+    <div class="deck-row"><span class="k">Front right</span><span class="v"><span data-bind="tpFr">51.1</span> psi</span></div>
+    <div class="deck-row"><span class="k">Rear left</span><span class="v"><span data-bind="tpRl">51.5</span> psi</span></div>
+    <div class="deck-row"><span class="k">Rear right</span><span class="v"><span data-bind="tpRr">51.1</span> psi</span></div>
+    <div class="deck-row"><span class="k">Average</span><span class="v"><span data-bind="tpAvg">51.6</span> psi</span></div></div>
+    <p>Read top to bottom, front axle to rear — no grid to decode.</p></article>
+  <article class="deck-card"><span class="no">CARD 4 / 6</span><div class="tag">Tonight's Plan</div><h2>Charge at nine</h2><div class="big">9:00<small> PM</small></div><p><b data-bind="countdown">—</b>. SCE off-peak pricing (~$0.34/kWh) runs through the window, and the truck is scheduled to start on its own once it's plugged in.</p></article>
+  <article class="deck-card"><span class="no">CARD 5 / 6</span><div class="tag">Last Session</div><h2>What the wallbox did</h2><p style="font-size:19px;margin-top:16px"><b data-bind="last">—</b></p><p>Home charging, off-peak. Session history and long-term trends are still collecting — data collection started Dec 3, 2026.</p></article>
+  <article class="deck-card"><span class="no">CARD 6 / 6</span><div class="tag">Temps &amp; Vehicle</div><h2>Cabin &amp; conditions</h2><div class="deck-rows">
+    <div class="deck-row"><span class="k">Cabin</span><span class="v"><span data-bind="tempIn">78</span>°F</span></div>
+    <div class="deck-row"><span class="k">Outside</span><span class="v"><span data-bind="tempOut">81</span>°F</span></div>
+    <div class="deck-row"><span class="k">Connection</span><span class="v" data-bind="state">Online</span></div>
+    <div class="deck-row"><span class="k">Software</span><span class="v" style="font-size:14px" data-bind="sw">—</span></div></div>
+    <p>That's the whole deck — flip back to Card 1 for charge.</p></article>
+  <div class="deck-controls"><button type="button" class="deck-btn" id="deck-prev">← Prev</button><div class="deck-dots" id="deck-dots" role="tablist" aria-label="Card selector"></div><button type="button" class="deck-btn" id="deck-next">Next →</button></div>
+  <div class="deck-count" id="deck-count">CARD 1 OF 6 · CHARGE</div>
+</div></div>
+
+<!-- 5 · FRONT PAGE -->
+<div class="visual visual-news"><div class="news-frame">
+<header class="news-mast"><div class="paper">The Electric Truck Gazette</div><h2 data-bind="name">CyberWedgie</h2>
+<div class="dateline"><span id="news-date">Friday, December 4, 2026</span><span><span data-bind="model">Cybertruck</span> Edition</span><span>Price: one glance</span></div></header>
+<div class="news-grid">
+  <div>
+    <article class="news-main"><h3>Charge Window Opens at Nine</h3><div class="by">By the Wallbox Desk · Home Bureau</div>
+    <p>The truck stands ready for tonight's off-peak window, which opens at <b>9:00 PM</b> — <span data-bind="countdown">—</span>. Officials at the household confirmed the vehicle is presently <span data-bind="charging">Disconnected</span>, with charging scheduled to begin automatically once plugged in.</p>
+    <p>Rates during the window run about $0.34 per kilowatt-hour under the SCE time-of-use plan, the cheapest electricity of the day. Only <span data-bind="toLimit">4</span> points separate the battery from its <span data-bind="limit">85</span>% limit, a short session by any measure.</p></article>
+    <article class="news-story"><h3>Last Session: Energy Delivered Overnight</h3><p>The most recent session at the home wallbox recorded <span data-bind="last">—</span>. Household charging history continues to accumulate; the Gazette's data desk began collection on Dec 3, 2026, and trend reporting will follow as readings build.</p></article>
+  </div>
+  <div class="news-side">
+    <aside class="news-box"><h4>Battery at a Glance</h4><div class="fig"><span data-bind="batt">81</span><small>% CHARGED</small></div><p><b style="color:var(--ink)"><span data-bind="range">244</span> miles</b> of range in hand · limit <b style="color:var(--ink)"><span data-bind="limit">85</span>%</b> · usable <span data-bind="usable">81</span>% · link <span data-bind="state">Online</span>.</p></aside>
+    <aside class="news-box"><h4>Road &amp; Weather Box</h4><table class="news-table">
+      <tr><td>Front-left tire</td><td><span data-bind="tpFl">52.6</span> psi</td></tr>
+      <tr><td>Front-right tire</td><td><span data-bind="tpFr">51.1</span> psi</td></tr>
+      <tr><td>Rear-left tire</td><td><span data-bind="tpRl">51.5</span> psi</td></tr>
+      <tr><td>Rear-right tire</td><td><span data-bind="tpRr">51.1</span> psi</td></tr>
+      <tr><td>Cabin</td><td><span data-bind="tempIn">78</span>°F</td></tr>
+      <tr><td>Outside</td><td><span data-bind="tempOut">81</span>°F</td></tr>
+      <tr><td>Software</td><td data-bind="sw">—</td></tr></table></aside>
+  </div>
+</div>
+</div></div>
+
+</section>
+
+<button type="button" class="details-toggle" id="details-toggle" aria-expanded="false" aria-controls="details-panel"><span>Full telemetry &amp; details</span><span id="details-chev">+</span></button>
+<div class="details" id="details-panel" hidden><div class="grid">
+<section class="card"><h2>Charging <span id="charge-state-tag">SCHEDULED</span></h2><div style="font-family:var(--fd);font-size:32px;font-weight:700">9:00 PM</div><div style="font-family:var(--fm);color:var(--accent)" data-bind="countdown">—</div><p style="color:var(--dim);font-size:14px">Scheduled start, every night — SCE off-peak.</p><div class="kv"><span class="k">State</span><span class="v" data-bind="charging">Disconnected</span></div><div class="kv"><span class="k">Charge limit</span><span class="v"><span data-bind="limit">85</span>%</span></div><div class="kv"><span class="k">To limit</span><span class="v"><span data-bind="toLimit">4</span> pts</span></div><div class="kv"><span class="k">Rate (off-peak)</span><span class="v">$0.34 /kWh</span></div><div class="kv"><span class="k">Last session</span><span class="v" data-bind="last">—</span></div></section>
+<section class="card"><h2>Vehicle</h2><div class="stats"><div class="stat"><div class="k">Model</div><div class="v" data-bind="model">Cybertruck</div></div><div class="stat"><div class="k">Connection</div><div class="v" data-bind="state">Online</div></div><div class="stat"><div class="k">Battery</div><div class="v"><span data-bind="batt">81</span><small>%</small></div></div><div class="stat"><div class="k">Usable</div><div class="v"><span data-bind="usable">81</span><small>%</small></div></div><div class="stat"><div class="k">Range</div><div class="v"><span data-bind="range">244</span><small> mi</small></div></div><div class="stat"><div class="k">Software</div><div class="v" style="font-size:14px" data-bind="sw">—</div></div></div></section>
+<section class="card"><h2>Tire Pressure · PSI</h2><div class="tire-list"><div class="tire-rowline"><span class="k">Front Left</span><span class="v" data-bind="tpFl">52.6</span></div><div class="tire-rowline"><span class="k">Front Right</span><span class="v" data-bind="tpFr">51.1</span></div><div class="tire-rowline"><span class="k">Rear Left</span><span class="v" data-bind="tpRl">51.5</span></div><div class="tire-rowline"><span class="k">Rear Right</span><span class="v" data-bind="tpRr">51.1</span></div></div></section>
+<section class="card"><h2>Climate</h2><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center"><div style="display:flex;gap:20px"><div><div class="k" style="font-size:11px;color:var(--faint)">INSIDE</div><div style="font-family:var(--fd);font-size:28px;font-weight:700"><span data-bind="tempIn">78</span>°</div></div><div><div class="k" style="font-size:11px;color:var(--faint)">OUTSIDE</div><div style="font-family:var(--fd);font-size:28px;font-weight:700"><span data-bind="tempOut">81</span>°</div></div></div><div class="stepper"><button type="button" id="temp-down" aria-label="Lower set temperature">−</button><div class="set"><span id="temp-set">72</span>°<small>SETPOINT</small></div><button type="button" id="temp-up" aria-label="Raise set temperature">+</button></div></div><p style="color:var(--dim);font-size:13px">Setpoint preview only — adjusts this view, not the car.</p></section>
+<section class="card"><h2>Battery Health &amp; Trends</h2><div class="collecting"><b>Collecting data</b>Data collection started Dec 3, 2026 — trends appear as readings accumulate.</div></section>
+<section class="card"><h2>Home Charging History</h2><div class="collecting"><b>Collecting data</b>Data collection started Dec 3, 2026 — trends appear as readings accumulate.</div></section>
+<section class="card span2"><h2>Recent Trips</h2><div class="collecting"><b>Collecting data</b>Data collection started Dec 3, 2026 — trends appear as readings accumulate.</div></section>
+</div></div>
+<p class="footnote">Live data as of Dec 4, 2026, 9:05 PM PT<br/>Charging cost uses SCE TOU-D-4-9PM blended off-peak rate ~$0.34/kWh.</p>
+</main>
+<div class="dock"><label for="theme-select">Theme</label><select id="theme-select" aria-label="Dashboard theme">
+<option value="route" selected>Route Strip</option>
+<option value="plan">Top-Down Plan</option>
+<option value="chat">Chat Thread</option>
+<option value="deck">Card Deck</option>
+<option value="news">Front Page</option>
+</select></div>
+<script>
+(function(){
+var VEHICLES={
+  "ct": {
+    "name": "CyberWedgie",
+    "model": "Cybertruck",
+    "batt": 75,
+    "usable": 75,
+    "range": 225,
+    "limit": 85,
+    "state": "Online",
+    "online": true,
+    "charging": "Charging",
+    "sw": "2026.38.5.13",
+    "last": "+0.56 kWh \u00b7 +2 mi \u00b7 $0.19",
+    "tempIn": 65,
+    "tempOut": 59,
+    "tires": [
+      "50.0",
+      "48.6",
+      "48.6",
+      "48.6"
+    ],
+    "log": [
+      "$ tesla status --vehicle cyberwedgie",
+      "[ok] link .......... online",
+      "[ok] charge ....... charging",
+      "[ok] schedule ..... 9:00 PM",
+      "[ok] limit ........ 85%"
+    ],
+    "idealRange": 225,
+    "limitStd": 80,
+    "limitMin": 50,
+    "limitMax": 100,
+    "portDoorOpen": true,
+    "portLatch": "Engaged",
+    "cable": "SAE",
+    "fastCharger": false,
+    "fastChargerType": "ACSingleWireCAN",
+    "chargerKw": 7.0,
+    "voltage": 233,
+    "ampsActual": 32,
+    "ampsPilot": 32,
+    "chargeRateMph": 17.6,
+    "ampsSet": 32,
+    "ampsRequest": 32,
+    "ampsRequestMax": 32,
+    "minsToFull": 90,
+    "schedMode": "StartAt",
+    "energyAdded": 0.56,
+    "milesAdded": 1.5,
+    "tempSetDriver": 68,
+    "tempSetPass": 68,
+    "climateOn": false,
+    "autoConditioning": false,
+    "preconditioning": false,
+    "fan": 0,
+    "defrostFront": false,
+    "defrostRear": false,
+    "keeperMode": "off",
+    "overheatProtection": "Off",
+    "seatHeaters": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swUpdate": {
+      "status": "",
+      "version": "",
+      "download": 0,
+      "install": 1,
+      "durationSec": 2700
+    },
+    "tpmsWarn": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "userPresent": false,
+    "valet": false,
+    "remoteStart": false,
+    "carDataAt": "2026-12-04 21:05:03"
+  },
+  "my": {
+    "name": "Why not?",
+    "model": "Model Y",
+    "batt": 23,
+    "usable": 23,
+    "range": 46,
+    "limit": 80,
+    "state": "Offline",
+    "online": false,
+    "charging": "Disconnected",
+    "sw": "2026.38.5.11",
+    "last": "No charge added in last session",
+    "tempIn": 60,
+    "tempOut": 59,
+    "tires": [
+      "38.8",
+      "38.8",
+      "37.7",
+      "39.9"
+    ],
+    "log": [
+      "$ tesla status --vehicle why-not",
+      "[--] link .......... offline (cached)",
+      "[ok] charge ....... disconnected",
+      "[ok] schedule ..... 9:00 PM",
+      "[ok] limit ........ 80%"
+    ],
+    "idealRange": 46,
+    "limitStd": 80,
+    "limitMin": 50,
+    "limitMax": 100,
+    "portDoorOpen": false,
+    "portLatch": "Engaged",
+    "cable": "<invalid>",
+    "fastCharger": false,
+    "fastChargerType": "<invalid>",
+    "chargerKw": 0.0,
+    "voltage": 2,
+    "ampsActual": 0,
+    "ampsPilot": 48,
+    "chargeRateMph": 0.0,
+    "ampsSet": 48,
+    "ampsRequest": 48,
+    "ampsRequestMax": 48,
+    "minsToFull": null,
+    "schedMode": "StartAt",
+    "energyAdded": 0.0,
+    "milesAdded": 0.0,
+    "tempSetDriver": 68,
+    "tempSetPass": 68,
+    "climateOn": false,
+    "autoConditioning": false,
+    "preconditioning": false,
+    "fan": 0,
+    "defrostFront": false,
+    "defrostRear": false,
+    "keeperMode": "off",
+    "overheatProtection": "Off",
+    "seatHeaters": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swUpdate": {
+      "status": "",
+      "version": "",
+      "download": 0,
+      "install": 1,
+      "durationSec": 2700
+    },
+    "tpmsWarn": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "userPresent": false,
+    "valet": false,
+    "remoteStart": false,
+    "carDataAt": "2026-12-03 21:13:51"
+  }
+};
+  var ASOF_SHORT="DEC 4, 9:05 PM PT";
+  var DATA_URL="https://raw.githubusercontent.com/perfectinweakness/tesla_data/main/tesla-data.json";
+var current=VEHICLES.ct,currentKey="ct";
+function $(id){return document.getElementById(id)}
+function binds(n,v){var els=document.querySelectorAll('[data-bind="'+n+'"]');for(var i=0;i<els.length;i++)els[i].textContent=v}
+var lastCountdown="—",lastCountdownShort="—";
+var TIRE_NAMES=["Front-left","Front-right","Rear-left","Rear-right"];
+function render(){
+var v=current,pts=Math.max(0,v.limit-v.batt);
+var avg=(v.tires.reduce(function(a,b){return a+parseFloat(b)},0)/v.tires.length).toFixed(1);
+binds("name",v.name);binds("model",v.model);binds("batt",v.batt);binds("usable",v.usable);binds("range",v.range);binds("limit",v.limit);binds("state",v.state);binds("charging",v.charging);binds("sw",v.sw);binds("last",v.last);binds("tempIn",v.tempIn);binds("tempOut",v.tempOut);
+binds("tpFl",v.tires[0]);binds("tpFr",v.tires[1]);binds("tpRl",v.tires[2]);binds("tpRr",v.tires[3]);binds("tpAvg",avg);binds("toLimit",pts);binds("countdown",lastCountdown);binds("countdownShort",lastCountdownShort);
+$("status-dot").className=v.online?"dot":"dot off";
+/* Route Strip: position along the road */
+if($("route-fill"))$("route-fill").style.width=v.batt+"%";
+if($("route-dot"))$("route-dot").style.left=v.batt+"%";
+if($("route-flag"))$("route-flag").style.left=v.limit+"%";
+/* Top-Down Plan: battery pack fill */
+if($("plan-fill"))$("plan-fill").style.height=v.batt+"%";
+/* Card Deck: charge bar + limit marker */
+if($("deck-fill"))$("deck-fill").style.width=v.batt+"%";
+if($("deck-mark"))$("deck-mark").style.left=v.limit+"%";
+/* Chat Thread: computed tire sentence */
+var ct=$("chat-tire");
+if(ct){
+  var vals=v.tires.map(function(t){return parseFloat(t)});
+  var hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals),li=vals.indexOf(lo);
+  var diff=(hi-lo).toFixed(1);
+  var msg;
+  if(diff<0.05){msg="All four tires are level at about <b>"+avg+" psi</b> — nothing to top up.";}
+  else{msg="One note on tires: my <b>"+TIRE_NAMES[li].toLowerCase()+" tire ("+v.tires[li]+" psi)</b> is running <b>"+diff+" psi below</b> my highest corner ("+hi.toFixed(1)+" psi). The set averages "+avg+" psi, so it's a watch item, not a worry.";}
+  ct.innerHTML=msg+'<span class="tm">tires</span>';
+}
+document.body.setAttribute("data-veh",currentKey);
+}
+function setVehicle(k){currentKey=k;current=VEHICLES[k];$("veh-ct").setAttribute("aria-pressed",k==="ct"?"true":"false");$("veh-my").setAttribute("aria-pressed",k==="my"?"true":"false");render()}
+$("veh-ct").addEventListener("click",function(){setVehicle("ct")});
+$("veh-my").addEventListener("click",function(){setVehicle("my")});
+$("theme-select").addEventListener("change",function(){document.body.setAttribute("data-theme",this.value)});
+var toggle=$("details-toggle"),panel=$("details-panel");
+toggle.addEventListener("click",function(){var open=panel.hasAttribute("hidden");if(open){panel.removeAttribute("hidden")}else{panel.setAttribute("hidden","")}toggle.setAttribute("aria-expanded",open?"true":"false");$("details-chev").textContent=open?"−":"+"});
+var setpoint=72;function setTemp(d){setpoint=Math.min(85,Math.max(60,setpoint+d));$("temp-set").textContent=setpoint}
+$("temp-down").addEventListener("click",function(){setTemp(-1)});$("temp-up").addEventListener("click",function(){setTemp(1)});
+/* Card Deck navigation */
+var deckCards=document.querySelectorAll(".deck-card"),deckIdx=0,deckDots=$("deck-dots"),deckNames=["CHARGE","RANGE & LIMIT","TIRES","TONIGHT'S PLAN","LAST SESSION","TEMPS & VEHICLE"];
+for(var di=0;di<deckCards.length;di++){var db=document.createElement("button");db.type="button";db.className="deck-dot"+(di===0?" on":"");db.setAttribute("aria-label","Go to card "+(di+1));(function(idx){db.addEventListener("click",function(){showDeck(idx)})})(di);deckDots.appendChild(db)}
+function showDeck(i){deckIdx=Math.max(0,Math.min(deckCards.length-1,i));for(var j=0;j<deckCards.length;j++){deckCards[j].className="deck-card"+(j===deckIdx?" is-active":"")}var dots=deckDots.children;for(var k=0;k<dots.length;k++)dots[k].className="deck-dot"+(k===deckIdx?" on":"");$("deck-prev").disabled=deckIdx===0;$("deck-next").disabled=deckIdx===deckCards.length-1;$("deck-count").textContent="CARD "+(deckIdx+1)+" OF "+deckCards.length+" · "+deckNames[deckIdx]}
+$("deck-prev").addEventListener("click",function(){showDeck(deckIdx-1)});
+$("deck-next").addEventListener("click",function(){showDeck(deckIdx+1)});
+showDeck(0);
+/* Front Page dateline */
+var nd=$("news-date");if(nd){var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],mos=["January","February","March","April","May","June","July","August","September","October","November","December"],today=new Date();nd.textContent=days[today.getDay()]+", "+mos[today.getMonth()]+" "+today.getDate()+", "+today.getFullYear()}
+function pad(n){return (n<10?"0":"")+n}
+function tick(){var now=new Date();$("clock").textContent=pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds())+" PT";var start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),21,0,0);var end=new Date(start.getTime()+11*3600*1000),tag=$("charge-state-tag");if(now>=start&&now<end){lastCountdown="Off-peak window open";lastCountdownShort="Window open";if(tag)tag.textContent="IN WINDOW"}else{var target=now<start?start:new Date(start.getTime()+24*3600*1000);var s=Math.floor((target-now)/1000);lastCountdown="Starts in "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);lastCountdownShort="in "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);if(tag)tag.textContent="SCHEDULED"}binds("countdown",lastCountdown);binds("countdownShort",lastCountdownShort)}
+setInterval(tick,1000);render();tick();
+  /* Live refresh: pull the hourly JSON snapshot; embedded data is the fallback */
+  fetch(DATA_URL + "?t=" + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.vehicles || !d.vehicles.ct || !d.vehicles.my) return;
+      VEHICLES = d.vehicles;
+      if (d.asOfShort) ASOF_SHORT = d.asOfShort;
+      if (d.asOf) {
+        var badge = document.querySelector(".live-badge");
+        if (badge) badge.textContent = "Live data as of " + d.asOf;
+        var foot = document.querySelector(".footnote");
+        if (foot) foot.innerHTML = "Live data as of " + d.asOf + " · Source: Tesla Fleet API (cached reading — the cars weren't woken).<br />Charging cost uses the SCE TOU-D-4-9PM blended off-peak rate of ~$0.34/kWh.";
+      }
+      current = VEHICLES[currentKey];
+      render();
+    })
+    .catch(function () { /* keep embedded snapshot */ });
+
+})();
+</script>
