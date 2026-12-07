@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 5, 2026, 7:51 PM PT",
-  "asOfShort": "DEC 5, 7:51 PM PT",
+  "asOf": "Dec 7, 2026, 1:42 PM PT",
+  "asOfShort": "DEC 7, 1:42 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 72,
-      "usable": 72,
-      "range": 217,
+      "batt": 70,
+      "usable": 70,
+      "range": 210,
       "limit": 85,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.38.5.13",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 67,
-      "tempOut": 56,
+      "tempIn": 108,
+      "tempOut": 82,
       "tires": [
-        "51.5",
+        "52.6",
         "50.0",
-        "50.4",
-        "50.0"
+        "49.7",
+        "49.7"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 217,
+      "idealRange": 210,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -83,36 +83,36 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-05 19:51:47"
+      "carDataAt": "2026-12-07 13:04:57"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
-      "batt": 18,
-      "usable": 17,
-      "range": 33,
-      "limit": 80,
+      "batt": 4,
+      "usable": 3,
+      "range": 6,
+      "limit": 50,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
-      "tempIn": 115,
-      "tempOut": 73,
+      "tempIn": 110,
+      "tempOut": 75,
       "tires": [
         "38.8",
-        "38.8",
-        "37.7",
-        "39.9"
+        "39.9",
+        "38.4",
+        "41.7"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
         "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
-        "[ok] limit ........ 80%"
+        "[ok] limit ........ 50%"
       ],
-      "idealRange": 33,
+      "idealRange": 6,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -130,11 +130,11 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 0.0,
       "milesAdded": 0.0,
-      "tempSetDriver": 69,
-      "tempSetPass": 69,
+      "tempSetDriver": 68,
+      "tempSetPass": 68,
       "climateOn": false,
       "autoConditioning": false,
       "preconditioning": false,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-05 15:09:13"
+      "carDataAt": "2026-12-07 13:42:18"
     }
   }
 }
