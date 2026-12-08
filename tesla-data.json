@@ -1,35 +1,35 @@
 {
-  "asOf": "Dec 7, 2026, 5:15 PM PT",
-  "asOfShort": "DEC 7, 5:15 PM PT",
+  "asOf": "Dec 7, 2026, 6:32 PM PT",
+  "asOfShort": "DEC 7, 6:32 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 70,
+      "batt": 69,
       "usable": 69,
-      "range": 210,
+      "range": 208,
       "limit": 85,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.38.5.13",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 80,
-      "tempOut": 68,
+      "tempIn": 68,
+      "tempOut": 61,
       "tires": [
-        "52.6",
-        "50.0",
-        "49.7",
-        "49.7"
+        "51.9",
+        "50.8",
+        "50.4",
+        "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 210,
+      "idealRange": 208,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 12.15,
       "milesAdded": 32.0,
       "tempSetDriver": 68,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-07 17:15:50"
+      "carDataAt": "2026-12-07 18:32:39"
     },
     "my": {
       "name": "Why not?",
