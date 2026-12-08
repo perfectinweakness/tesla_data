@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 8, 2026, 9:43 AM PT",
-  "asOfShort": "DEC 8, 9:43 AM PT",
+  "asOf": "Dec 8, 2026, 10:02 AM PT",
+  "asOfShort": "DEC 8, 10:02 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,22 +9,22 @@
       "usable": 62,
       "range": 184,
       "limit": 85,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 72,
-      "tempOut": 80,
+      "tempIn": 74,
+      "tempOut": 65,
       "tires": [
-        "51.5",
-        "50.0",
-        "50.4",
+        "52.6",
+        "51.1",
+        "51.1",
         "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
@@ -47,15 +47,15 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 12.15,
       "milesAdded": 32.0,
       "tempSetDriver": 68,
       "tempSetPass": 68,
-      "climateOn": true,
-      "autoConditioning": true,
+      "climateOn": false,
+      "autoConditioning": false,
       "preconditioning": false,
-      "fan": 3,
+      "fan": 0,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-08 09:43:55"
+      "carDataAt": "2026-12-08 10:02:36"
     },
     "my": {
       "name": "Why not?",
