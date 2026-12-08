@@ -1,13 +1,13 @@
 {
-  "asOf": "Dec 7, 2026, 6:32 PM PT",
-  "asOfShort": "DEC 7, 6:32 PM PT",
+  "asOf": "Dec 7, 2026, 8:32 PM PT",
+  "asOfShort": "DEC 7, 8:32 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 69,
-      "usable": 69,
-      "range": 208,
+      "batt": 65,
+      "usable": 65,
+      "range": 195,
       "limit": 85,
       "state": "Online",
       "online": true,
@@ -15,10 +15,10 @@
       "sw": "2026.38.5.13",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
       "tempIn": 68,
-      "tempOut": 61,
+      "tempOut": 59,
       "tires": [
-        "51.9",
-        "50.8",
+        "51.5",
+        "50.0",
         "50.4",
         "50.4"
       ],
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 208,
+      "idealRange": 195,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,15 +47,15 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "Off",
+      "schedMode": "StartAt",
       "energyAdded": 12.15,
       "milesAdded": 32.0,
       "tempSetDriver": 68,
       "tempSetPass": 68,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
-      "fan": 0,
+      "fan": 2,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -68,10 +68,10 @@
         0
       ],
       "swUpdate": {
-        "status": "",
-        "version": "",
-        "download": 0,
-        "install": 1,
+        "status": "downloading",
+        "version": "2026.44.3.2",
+        "download": 68,
+        "install": 3,
         "durationSec": 2700
       },
       "tpmsWarn": [
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-07 18:32:39"
+      "carDataAt": "2026-12-07 20:32:18"
     },
     "my": {
       "name": "Why not?",
