@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 8, 2026, 12:46 PM PT",
-  "asOfShort": "DEC 8, 12:46 PM PT",
+  "asOf": "Dec 8, 2026, 1:36 PM PT",
+  "asOfShort": "DEC 8, 1:36 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 57,
-      "usable": 57,
-      "range": 169,
+      "batt": 56,
+      "usable": 56,
+      "range": 168,
       "limit": 85,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 73,
-      "tempOut": 72,
+      "tempIn": 81,
+      "tempOut": 78,
       "tires": [
         "53.3",
         "52.2",
-        "52.2",
-        "52.2"
+        "50.8",
+        "50.8"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 169,
+      "idealRange": 168,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-08 12:46:25"
+      "carDataAt": "2026-12-08 13:36:18"
     },
     "my": {
       "name": "Why not?",
