@@ -1,21 +1,21 @@
 {
-  "asOf": "Dec 7, 2026, 8:32 PM PT",
-  "asOfShort": "DEC 7, 8:32 PM PT",
+  "asOf": "Dec 8, 2026, 3:07 AM PT",
+  "asOfShort": "DEC 8, 3:07 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 65,
-      "usable": 65,
-      "range": 195,
+      "batt": 62,
+      "usable": 62,
+      "range": 184,
       "limit": 85,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
-      "sw": "2026.38.5.13",
+      "sw": "2026.44.3.2",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
       "tempIn": 68,
-      "tempOut": 59,
+      "tempOut": 67,
       "tires": [
         "51.5",
         "50.0",
@@ -24,12 +24,12 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 195,
+      "idealRange": 184,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -52,10 +52,10 @@
       "milesAdded": 32.0,
       "tempSetDriver": 68,
       "tempSetPass": 68,
-      "climateOn": true,
-      "autoConditioning": true,
+      "climateOn": false,
+      "autoConditioning": false,
       "preconditioning": false,
-      "fan": 2,
+      "fan": 0,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -68,10 +68,10 @@
         0
       ],
       "swUpdate": {
-        "status": "downloading",
-        "version": "2026.44.3.2",
-        "download": 68,
-        "install": 3,
+        "status": "",
+        "version": "",
+        "download": 0,
+        "install": 1,
         "durationSec": 2700
       },
       "tpmsWarn": [
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-07 20:32:18"
+      "carDataAt": "2026-12-08 03:07:41"
     },
     "my": {
       "name": "Why not?",
