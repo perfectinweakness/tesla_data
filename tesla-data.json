@@ -1,12 +1,12 @@
 {
-  "asOf": "Dec 8, 2026, 4:43 PM PT",
-  "asOfShort": "DEC 8, 4:43 PM PT",
+  "asOf": "Dec 8, 2026, 8:37 PM PT",
+  "asOfShort": "DEC 8, 8:37 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
       "batt": 56,
-      "usable": 56,
+      "usable": 55,
       "range": 168,
       "limit": 85,
       "state": "Offline",
@@ -14,8 +14,8 @@
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 77,
-      "tempOut": 74,
+      "tempIn": 74,
+      "tempOut": 71,
       "tires": [
         "53.3",
         "52.2",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-08 16:43:23"
+      "carDataAt": "2026-12-08 20:37:04"
     },
     "my": {
       "name": "Why not?",
