@@ -1,35 +1,35 @@
 {
-  "asOf": "Dec 8, 2026, 8:37 PM PT",
-  "asOfShort": "DEC 8, 8:37 PM PT",
+  "asOf": "Dec 9, 2026, 8:12 AM PT",
+  "asOfShort": "DEC 9, 8:12 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 56,
+      "batt": 55,
       "usable": 55,
-      "range": 168,
+      "range": 167,
       "limit": 85,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+12.15 kWh \u00b7 +32 mi \u00b7 $4.13",
-      "tempIn": 74,
-      "tempOut": 71,
+      "tempIn": 68,
+      "tempOut": 61,
       "tires": [
-        "53.3",
-        "52.2",
-        "50.8",
-        "50.8"
+        "51.5",
+        "49.7",
+        "50.0",
+        "49.7"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 168,
+      "idealRange": 167,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,15 +47,15 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 12.15,
       "milesAdded": 32.0,
       "tempSetDriver": 68,
       "tempSetPass": 68,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
-      "fan": 0,
+      "fan": 2,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,22 +83,22 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-08 20:37:04"
+      "carDataAt": "2026-12-09 08:12:58"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
-      "batt": 4,
-      "usable": 3,
-      "range": 6,
+      "batt": 2,
+      "usable": 1,
+      "range": 2,
       "limit": 50,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
-      "tempIn": 110,
-      "tempOut": 75,
+      "tempIn": 60,
+      "tempOut": 62,
       "tires": [
         "38.8",
         "39.9",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 50%"
       ],
-      "idealRange": 6,
+      "idealRange": 2,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-07 13:42:18"
+      "carDataAt": "2026-12-08 23:17:29"
     }
   }
 }
