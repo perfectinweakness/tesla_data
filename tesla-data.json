@@ -1,13 +1,13 @@
 {
-  "asOf": "Dec 10, 2026, 9:32 AM PT",
-  "asOfShort": "DEC 10, 9:32 AM PT",
+  "asOf": "Dec 10, 2026, 10:40 AM PT",
+  "asOfShort": "DEC 10, 10:40 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 85,
-      "usable": 84,
-      "range": 257,
+      "batt": 81,
+      "usable": 81,
+      "range": 248,
       "limit": 85,
       "state": "Offline",
       "online": false,
@@ -15,12 +15,12 @@
       "sw": "2026.44.3.2",
       "last": "+37.16 kWh \u00b7 +98 mi \u00b7 $12.63",
       "tempIn": 73,
-      "tempOut": 69,
+      "tempOut": 75,
       "tires": [
         "52.9",
-        "50.8",
+        "51.9",
         "51.5",
-        "50.8"
+        "51.5"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 257,
+      "idealRange": 248,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "Off",
+      "schedMode": "StartAt",
       "energyAdded": 37.16,
       "milesAdded": 98.5,
       "tempSetDriver": 69,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-10 09:13:22"
+      "carDataAt": "2026-12-10 10:40:47"
     },
     "my": {
       "name": "Why not?",
@@ -97,8 +97,8 @@
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
-      "tempIn": 72,
-      "tempOut": 68,
+      "tempIn": 83,
+      "tempOut": 77,
       "tires": [
         "38.8",
         "39.9",
@@ -151,11 +151,11 @@
         0
       ],
       "swUpdate": {
-        "status": "",
-        "version": "",
-        "download": 0,
-        "install": 1,
-        "durationSec": 2700
+        "status": "available",
+        "version": "2026.44.3.2",
+        "download": 100,
+        "install": 10,
+        "durationSec": 2400
       },
       "tpmsWarn": [
         "",
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-10 09:32:45"
+      "carDataAt": "2026-12-10 10:34:06"
     }
   }
 }
