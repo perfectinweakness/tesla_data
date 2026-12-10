@@ -1,11 +1,11 @@
 {
-  "asOf": "Dec 9, 2026, 7:27 PM PT",
-  "asOfShort": "DEC 9, 7:27 PM PT",
+  "asOf": "Dec 9, 2026, 8:25 PM PT",
+  "asOfShort": "DEC 9, 8:25 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 53,
+      "batt": 52,
       "usable": 52,
       "range": 159,
       "limit": 85,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-09 19:27:18"
+      "carDataAt": "2026-12-09 20:25:22"
     },
     "my": {
       "name": "Why not?",
