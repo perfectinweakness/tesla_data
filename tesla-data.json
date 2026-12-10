@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 10, 2026, 2:55 PM PT",
-  "asOfShort": "DEC 10, 2:55 PM PT",
+  "asOf": "Dec 10, 2026, 3:39 PM PT",
+  "asOfShort": "DEC 10, 3:39 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -97,13 +97,13 @@
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
-      "tempIn": 93,
-      "tempOut": 82,
+      "tempIn": 88,
+      "tempOut": 76,
       "tires": [
-        "38.8",
         "39.9",
-        "38.4",
-        "41.7"
+        "39.5",
+        "39.5",
+        "41.0"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-10 11:22:16"
+      "carDataAt": "2026-12-10 15:39:02"
     }
   }
 }
