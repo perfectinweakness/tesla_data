@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 10, 2026, 8:36 AM PT",
-  "asOfShort": "DEC 10, 8:36 AM PT",
+  "asOf": "Dec 10, 2026, 9:32 AM PT",
+  "asOfShort": "DEC 10, 9:32 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -14,8 +14,8 @@
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+37.16 kWh \u00b7 +98 mi \u00b7 $12.63",
-      "tempIn": 71,
-      "tempOut": 65,
+      "tempIn": 73,
+      "tempOut": 69,
       "tires": [
         "52.9",
         "50.8",
@@ -83,22 +83,22 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-10 08:36:53"
+      "carDataAt": "2026-12-10 09:13:22"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 0,
       "usable": 0,
-      "range": 1,
+      "range": 0,
       "limit": 50,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
-      "tempIn": 58,
-      "tempOut": 61,
+      "tempIn": 72,
+      "tempOut": 68,
       "tires": [
         "38.8",
         "39.9",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 50%"
       ],
-      "idealRange": 1,
+      "idealRange": 0,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -133,8 +133,8 @@
       "schedMode": "Off",
       "energyAdded": 0.0,
       "milesAdded": 0.0,
-      "tempSetDriver": 68,
-      "tempSetPass": 68,
+      "tempSetDriver": 69,
+      "tempSetPass": 69,
       "climateOn": false,
       "autoConditioning": false,
       "preconditioning": false,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-10 07:49:12"
+      "carDataAt": "2026-12-10 09:32:45"
     }
   }
 }
