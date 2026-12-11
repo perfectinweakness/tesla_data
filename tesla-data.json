@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 11, 2026, 1:54 PM PT",
-  "asOfShort": "DEC 11, 1:54 PM PT",
+  "asOf": "Dec 11, 2026, 2:25 PM PT",
+  "asOfShort": "DEC 11, 2:25 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -92,22 +92,22 @@
       "usable": 0,
       "range": 0,
       "limit": 50,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "No charge added in last session",
       "tempIn": 75,
-      "tempOut": 65,
+      "tempOut": 72,
       "tires": [
         "39.9",
-        "38.8",
-        "37.7",
+        "0.0",
+        "0.0",
         "41.0"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 50%"
@@ -122,7 +122,7 @@
       "fastCharger": false,
       "fastChargerType": "<invalid>",
       "chargerKw": 0.0,
-      "voltage": 2,
+      "voltage": 0,
       "ampsActual": 0,
       "ampsPilot": 48,
       "chargeRateMph": 0.0,
@@ -151,11 +151,11 @@
         0
       ],
       "swUpdate": {
-        "status": "available",
-        "version": "2026.44.3.2",
-        "download": 100,
-        "install": 10,
-        "durationSec": 2400
+        "status": "",
+        "version": "",
+        "download": 0,
+        "install": 100,
+        "durationSec": 2700
       },
       "tpmsWarn": [
         "",
@@ -163,10 +163,10 @@
         "",
         ""
       ],
-      "userPresent": false,
+      "userPresent": true,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-11 08:07:04"
+      "carDataAt": "2026-12-11 14:25:55"
     }
   }
 }
