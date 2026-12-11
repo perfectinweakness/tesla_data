@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 11, 2026, 2:25 PM PT",
-  "asOfShort": "DEC 11, 2:25 PM PT",
+  "asOf": "Dec 11, 2026, 3:25 PM PT",
+  "asOfShort": "DEC 11, 3:25 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -88,51 +88,51 @@
     "my": {
       "name": "Why not?",
       "model": "Model Y",
-      "batt": 0,
-      "usable": 0,
-      "range": 0,
-      "limit": 50,
+      "batt": 26,
+      "usable": 26,
+      "range": 80,
+      "limit": 80,
       "state": "Online",
       "online": true,
-      "charging": "Disconnected",
+      "charging": "Charging",
       "sw": "2026.38.5.11",
-      "last": "No charge added in last session",
-      "tempIn": 75,
-      "tempOut": 72,
+      "last": "+6.38 kWh \u00b7 +24 mi \u00b7 $2.17",
+      "tempIn": 76,
+      "tempOut": 65,
       "tires": [
-        "39.9",
-        "0.0",
-        "0.0",
-        "41.0"
+        "43.5",
+        "42.8",
+        "43.1",
+        "43.5"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
         "[ok] link .......... online",
-        "[ok] charge ....... disconnected",
+        "[ok] charge ....... charging",
         "[ok] schedule ..... 9:00 PM",
-        "[ok] limit ........ 50%"
+        "[ok] limit ........ 80%"
       ],
-      "idealRange": 0,
+      "idealRange": 80,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
-      "portDoorOpen": false,
+      "portDoorOpen": true,
       "portLatch": "Engaged",
-      "cable": "<invalid>",
-      "fastCharger": false,
-      "fastChargerType": "<invalid>",
-      "chargerKw": 0.0,
+      "cable": "SAE",
+      "fastCharger": true,
+      "fastChargerType": "Tesla",
+      "chargerKw": 71.0,
       "voltage": 0,
       "ampsActual": 0,
       "ampsPilot": 48,
-      "chargeRateMph": 0.0,
+      "chargeRateMph": 247.4,
       "ampsSet": 48,
       "ampsRequest": 48,
       "ampsRequestMax": 48,
-      "minsToFull": null,
+      "minsToFull": 30,
       "schedMode": "Off",
-      "energyAdded": 0.0,
-      "milesAdded": 0.0,
+      "energyAdded": 6.38,
+      "milesAdded": 24.0,
       "tempSetDriver": 69,
       "tempSetPass": 69,
       "climateOn": false,
@@ -154,7 +154,7 @@
         "status": "",
         "version": "",
         "download": 0,
-        "install": 100,
+        "install": 1,
         "durationSec": 2700
       },
       "tpmsWarn": [
@@ -163,10 +163,10 @@
         "",
         ""
       ],
-      "userPresent": true,
+      "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-11 14:25:55"
+      "carDataAt": "2026-12-11 15:25:07"
     }
   }
 }
