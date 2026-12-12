@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 12, 2026, 8:09 AM PT",
-  "asOfShort": "DEC 12, 8:09 AM PT",
+  "asOf": "Dec 12, 2026, 9:48 AM PT",
+  "asOfShort": "DEC 12, 9:48 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,13 +9,13 @@
       "usable": 57,
       "range": 172,
       "limit": 85,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+37.16 kWh \u00b7 +98 mi \u00b7 $12.63",
-      "tempIn": 71,
-      "tempOut": 68,
+      "tempIn": 32,
+      "tempOut": 82,
       "tires": [
         "52.2",
         "51.5",
@@ -24,7 +24,7 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-12 07:22:06"
+      "carDataAt": "2026-12-12 09:48:44"
     },
     "my": {
       "name": "Why not?",
@@ -92,13 +92,13 @@
       "usable": 78,
       "range": 234,
       "limit": 80,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 53,
-      "tempOut": 53,
+      "tempIn": 32,
+      "tempOut": 64,
       "tires": [
         "43.1",
         "43.1",
@@ -107,7 +107,7 @@
       ],
       "log": [
         "$ tesla status --vehicle why-not",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-12 08:09:07"
+      "carDataAt": "2026-12-12 09:36:21"
     }
   }
 }
