@@ -1,21 +1,21 @@
 {
-  "asOf": "Dec 11, 2026, 4:17 PM PT",
-  "asOfShort": "DEC 11, 4:17 PM PT",
+  "asOf": "Dec 11, 2026, 6:00 PM PT",
+  "asOfShort": "DEC 11, 6:00 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
       "batt": 58,
       "usable": 58,
-      "range": 175,
+      "range": 174,
       "limit": 85,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+37.16 kWh \u00b7 +98 mi \u00b7 $12.63",
-      "tempIn": 80,
-      "tempOut": 76,
+      "tempIn": 74,
+      "tempOut": 72,
       "tires": [
         "52.2",
         "51.5",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 175,
+      "idealRange": 174,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -83,22 +83,22 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-11 13:54:05"
+      "carDataAt": "2026-12-11 18:00:13"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 80,
       "usable": 80,
-      "range": 242,
+      "range": 241,
       "limit": 80,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.38.5.11",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 79,
-      "tempOut": 76,
+      "tempIn": 76,
+      "tempOut": 72,
       "tires": [
         "43.1",
         "43.1",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 242,
+      "idealRange": 241,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-11 16:17:38"
+      "carDataAt": "2026-12-11 17:10:54"
     }
   }
 }
