@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 14, 2026, 1:44 PM PT",
-  "asOfShort": "DEC 14, 1:44 PM PT",
+  "asOf": "Dec 14, 2026, 3:29 PM PT",
+  "asOfShort": "DEC 14, 3:29 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -15,7 +15,7 @@
       "sw": "2026.44.3.2",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
       "tempIn": 76,
-      "tempOut": 76,
+      "tempOut": 75,
       "tires": [
         "51.9",
         "50.8",
@@ -83,21 +83,21 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-14 13:44:30"
+      "carDataAt": "2026-12-14 15:29:57"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 69,
       "usable": 69,
-      "range": 209,
+      "range": 208,
       "limit": 80,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 112,
+      "tempIn": 119,
       "tempOut": 81,
       "tires": [
         "45.0",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 209,
+      "idealRange": 208,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-14 12:04:25"
+      "carDataAt": "2026-12-14 15:02:03"
     }
   }
 }
