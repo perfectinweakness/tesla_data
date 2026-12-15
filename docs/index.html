@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PDF Audio Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --bg:#f2f3f5; --surface:#ffffff; --surface-2:#eceef1; --ink:#171a1f; --muted:#6b7280; --muted2:#9aa0aa;
+    --line:#dde0e6; --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#ccfbf1; --accent-soft-ink:#134e4a;
+    --player-bg:#171a1f; --player-ink:#f8fafc; --player-muted:#9aa0aa; --player-line:#2e333b;
+    --radius:18px; --radius-sm:12px;
+    --bottom-padding:0px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1114; --surface:#171a1f; --surface-2:#1f232a; --ink:#eef0f3; --muted:#9aa0aa; --muted2:#6b7280;
+      --line:#262b33; --accent:#2dd4bf; --accent-ink:#04201c; --accent-soft:#12312d; --accent-soft-ink:#99f6e4;
+      --player-bg:#1c2026; --player-ink:#f8fafc; --player-muted:#9aa0aa; --player-line:#2e333b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,[role="button"],select,input{font:inherit}
+  button,select{ min-height:44px; }
+  a{color:var(--accent)}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 120px}
+  @media(min-width:720px){.wrap{padding:32px 24px 140px}}
+
+  .intro{margin:6px 2px 18px}
+  .intro h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+  .intro h1 em{font-style:italic;color:var(--accent)}
+  .intro p{margin:10px 0 0;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:62ch}
+
+  /* Dropzone */
+  .dropzone{
+    border:1.8px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+    background:var(--surface);border-radius:20px;padding:34px 20px 28px;text-align:center;cursor:pointer;
+    transition:border-color .15s, background .15s, transform .1s; outline:none;
+  }
+  .dropzone:hover,.dropzone:focus-visible{border-color:var(--accent)}
+  .dropzone.dragover{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 7%, var(--surface))}
+  .dz-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:var(--accent-soft);color:var(--accent-soft-ink);display:grid;place-items:center}
+  .dz-icon svg{width:28px;height:28px}
+  .dz-title{font-weight:600;font-size:17px}
+  .dz-sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:6px}
+  .dz-btn{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
+  .dz-meta{margin-top:14px;font-size:12px;color:var(--muted2);font-family:"IBM Plex Mono",monospace;letter-spacing:.02em}
+
+  .statusbar{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-items:center;gap:12px}
+  .statusbar.show{display:flex}
+  .spinner{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none}}
+  .statusbar .st{font-size:14px;font-weight:500}
+  .statusbar .ss{font-size:13px;color:var(--muted)}
+  .progress-track{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:12px;display:none}
+  .progress-track.show{display:block}
+  .progress-fill{height:100%;background:var(--accent);width:0%;transition:width .2s}
+
+  .errorbox{display:none;margin-top:14px;border:1px solid #fecaca;background:#fef2f2;color:#7f1d1d;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
+  @media (prefers-color-scheme: dark){.errorbox{background:#2a1215;border-color:#5b2126;color:#fca5a5}}
+  .errorbox.show{display:block}
+
+  /* Doc header */
+  .dochead{display:none;margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .dochead.show{display:block}
+  .dochead-top{display:flex;gap:14px;align-items:flex-start}
+  .filethumb{width:46px;height:56px;flex:0 0 46px;border-radius:8px;background:#dc2626;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:11px;letter-spacing:.06em;line-height:1}
+  .filethumb span{font-size:8px;font-weight:500;opacity:.85;margin-top:3px;letter-spacing:.08em}
+  .doc-title{font-weight:600;font-size:16px;line-height:1.3;word-break:break-word}
+  .doc-meta{color:var(--muted);font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 14px}
+  .doc-actions{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}
+  .btn-ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:0 14px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .btn-ghost:active{transform:scale(.98)}
+
+  /* Player */
+  .player{display:none;margin-top:14px;background:var(--player-bg);color:var(--player-ink);border-radius:22px;padding:18px 18px 16px;box-shadow:0 12px 32px rgba(0,0,0,.18);position:sticky;top:12px;z-index:20}
+  .player.show{display:block}
+  .player-top{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--player-muted);font-family:"IBM Plex Mono",monospace}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#4b5563;flex:0 0 8px}
+  .live-dot.on{background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+  .player-top .spacer{flex:1}
+  .seek-wrap{margin-top:14px}
+  .seek{position:relative;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+  .seek-track{position:absolute;left:0;right:0;height:6px;border-radius:999px;background:#333842;overflow:hidden}
+  .seek-fill{height:100%;background:#2dd4bf;width:0%}
+  .seek-buffer{position:absolute;left:0;right:0;height:6px;border-radius:999px;pointer-events:none}
+  .seek-thumb{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0f766e;transform:translateX(-50%);left:0%;box-shadow:0 1px 6px rgba(0,0,0,.4);pointer-events:none}
+  .times{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--player-muted);margin-top:2px}
+  .times strong{color:var(--player-ink);font-weight:500}
+
+  .controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+  .ctrl-btn{border:0;background:transparent;color:var(--player-ink);cursor:pointer;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;min-height:56px;padding:6px 4px}
+  .ctrl-btn:active{transform:scale(.96)}
+  .ctrl-btn svg{width:26px;height:26px}
+  .ctrl-btn .lbl{font-size:10.5px;color:var(--player-muted);font-weight:600;letter-spacing:.04em}
+  .play-btn{width:68px;height:68px;min-width:68px;min-height:68px;border-radius:50%;background:#2dd4bf;color:#04201c;display:grid;place-items:center;border:0;cursor:pointer;box-shadow:0 6px 20px rgba(45,212,191,.35);flex:0 0 68px}
+  .play-btn:active{transform:scale(.96)}
+  .play-btn svg{width:30px;height:30px}
+  .play-btn:disabled{opacity:.5;box-shadow:none}
+
+  .player-bottom{margin-top:14px;padding-top:14px;border-top:1px solid var(--player-line);display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
+  .field label{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--player-muted);font-weight:600;margin-bottom:7px}
+  .speeds{display:flex;gap:6px;flex-wrap:wrap}
+  .speed-btn{border:1px solid var(--player-line);background:transparent;color:var(--player-ink);border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px;cursor:pointer;font-family:"IBM Plex Mono",monospace}
+  .speed-btn.active{background:#2dd4bf;border-color:#2dd4bf;color:#04201c}
+  .voice-select{background:#242932;color:var(--player-ink);border:1px solid var(--player-line);border-radius:999px;padding:0 12px;max-width:280px;min-height:38px;font-size:13.5px}
+  .voice-detail{font-size:11.5px;color:var(--player-muted);margin-top:6px;max-width:280px;line-height:1.45}
+  .voice-detail strong{color:var(--player-ink);font-weight:600}
+  .mini-btn{border:1px solid var(--player-line);background:transparent;color:var(--player-ink);border-radius:999px;padding:0 14px;min-height:38px;font-size:13.5px;font-weight:500;cursor:pointer}
+  .mini-btn.active{background:#fff;color:#111;border-color:#fff}
+  .hint{font-size:12px;color:var(--player-muted);width:100%;line-height:1.5}
+  .hint kbd{font-family:"IBM Plex Mono",monospace;background:#242932;border:1px solid var(--player-line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:11px;color:var(--player-ink)}
+
+  /* Transcript */
+  .transcript-card{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .transcript-card.show{display:block}
+  .transcript-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .transcript-head h2{font-size:14px;margin:0;font-weight:600}
+  .transcript-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .transcript-head .spacer{flex:1}
+  .transcript{max-height:62vh;overflow:auto;padding:8px 10px 18px;scroll-behavior:smooth}
+  .page-marker{display:flex;align-items:center;gap:10px;margin:20px 8px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .page-marker::after{content:"";flex:1;height:1px;background:var(--line)}
+  .page-marker:first-child{margin-top:8px}
+  .para{font-family:"IBM Plex Serif",Georgia,serif;font-size:17px;line-height:1.75;margin:0 6px;color:color-mix(in srgb, var(--ink) 88%, transparent)}
+  .chunk{cursor:pointer;border-radius:4px;padding:1px 1px;transition:background .15s}
+  .chunk:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
+  .chunk.active{background:var(--accent-soft);color:var(--accent-soft-ink);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  @media (prefers-color-scheme: dark){.chunk.active{background:#134e4a;color:#ccfbf1}}
+
+  .how{margin-top:18px;display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:680px){.how{grid-template-columns:1fr 1fr 1fr}}
+  .how-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .how-card b{font-size:13.5px;display:block;margin-bottom:5px}
+  .how-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+  .foot{margin-top:18px;text-align:center;color:var(--muted2);font-size:12.5px;line-height:1.6;padding:0 10px}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  input[type=file].hidden-input{display:none}
+</style>
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PDF Reader" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<style>
+/* Full-screen app shell (subdomain build) */
+html,body{height:100%}
+body{overflow:hidden !important}
+.wrap{position:fixed !important;inset:0;width:100%;max-width:none !important;height:100dvh;margin:0 !important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);z-index:100000}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>Listen to any PDF,<br><em>hands-free.</em></h1>
+    <p>Drop in a PDF and hear it read aloud right in your browser. Pause anytime, change the speed, or jump 15 seconds forward and back — no uploads to a server, the file never leaves your device.</p>
+  </div>
+
+  <!-- Upload -->
+  <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF file">
+    <div class="dz-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+    </div>
+    <div class="dz-title">Drop a PDF here, or tap to browse</div>
+    <div class="dz-sub">Works with text-based PDFs — articles, reports, ebooks, papers.<br>Scanned-image PDFs with no selectable text can't be read aloud.</div>
+    <button class="dz-btn" id="browseBtn" type="button">Choose PDF file</button>
+    <div class="dz-meta">PDF ONLY &nbsp;·&nbsp; PROCESSED LOCALLY IN YOUR BROWSER</div>
+    <input class="hidden-input" type="file" id="fileInput" accept="application/pdf,.pdf" />
+  </div>
+
+  <div class="statusbar" id="statusBar" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div><div class="st" id="statusTitle">Reading your PDF…</div><div class="ss" id="statusSub">Extracting text page by page</div></div>
+  </div>
+  <div class="progress-track" id="loadTrack"><div class="progress-fill" id="loadFill"></div></div>
+  <div class="errorbox" id="errorBox" role="alert"></div>
+
+  <!-- Doc header -->
+  <section class="dochead" id="docHead" aria-label="Document">
+    <div class="dochead-top">
+      <div class="filethumb">PDF<span>DOC</span></div>
+      <div style="min-width:0;flex:1">
+        <div class="doc-title" id="docTitle">Document</div>
+        <div class="doc-meta">
+          <span id="metaPages">— pages</span><span id="metaWords">— words</span><span id="metaDuration">— listening time</span>
+        </div>
+      </div>
+      <div class="doc-actions">
+        <button class="btn-ghost" id="newFileBtn" type="button">Open another</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Player -->
+  <section class="player" id="player" aria-label="Audio player">
+    <div class="player-top">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="nowPlayingLabel">READY</span>
+      <span class="spacer"></span>
+      <span id="pageLabel">PAGE — / —</span>
+    </div>
+
+    <div class="seek-wrap">
+      <div class="seek" id="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div class="seek-track"><div class="seek-fill" id="seekFill"></div></div>
+        <div class="seek-thumb" id="seekThumb"></div>
+      </div>
+      <div class="times"><span><strong id="timeElapsed">0:00</strong> elapsed</span><span id="timeRemaining">−0:00 remaining</span><span>Total <strong id="timeTotal">0:00</strong></span></div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="back15Btn" type="button" aria-label="Back 15 seconds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        <span class="lbl">−15 SEC</span>
+      </button>
+      <button class="play-btn" id="playBtn" type="button" aria-label="Play">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="ctrl-btn" id="fwd15Btn" type="button" aria-label="Forward 15 seconds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+        <span class="lbl">+15 SEC</span>
+      </button>
+      <button class="ctrl-btn" id="restartBtn" type="button" aria-label="Restart from beginning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14"/><path d="M18 5.5v13L8.5 12z" fill="currentColor" stroke="none"/></svg>
+        <span class="lbl">RESTART</span>
+      </button>
+    </div>
+
+    <div class="player-bottom">
+      <div class="field">
+        <label for="voiceSelect">Voice</label>
+        <select class="voice-select" id="voiceSelect"><option>Default voice</option></select>
+        <div class="voice-detail" id="voiceDetail">Voices are labelled by accent, age and style — pick the description that sounds right, then press play to hear it.</div>
+      </div>
+      <div class="field">
+        <label>Speed</label>
+        <div class="speeds" id="speedGroup" role="group" aria-label="Playback speed">
+          <button class="speed-btn" data-rate="0.75" type="button">0.75×</button>
+          <button class="speed-btn active" data-rate="1" type="button">1.0×</button>
+          <button class="speed-btn" data-rate="1.25" type="button">1.25×</button>
+          <button class="speed-btn" data-rate="1.5" type="button">1.5×</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Reading</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="mini-btn active" id="followBtn" type="button" aria-pressed="true">Follow text</button>
+          <button class="mini-btn" id="stopBtn" type="button">Stop</button>
+        </div>
+      </div>
+      <p class="hint">Shortcuts: <kbd>Space</kbd> play / pause &nbsp;·&nbsp; <kbd>←</kbd> back 15s &nbsp;·&nbsp; <kbd>→</kbd> forward 15s &nbsp;·&nbsp; Tap any sentence below to jump there. Skipping is estimated from reading speed — about 38 words ≈ 15 seconds at 1.0×.</p>
+    </div>
+  </section>
+
+  <!-- Transcript -->
+  <section class="transcript-card" id="transcriptCard">
+    <div class="transcript-head">
+      <div><h2>Document text</h2><p id="transcriptSub">Tap a sentence to start listening from there.</p></div>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="copyTextBtn" type="button">Copy text</button>
+    </div>
+    <div class="transcript" id="transcript"></div>
+  </section>
+
+  <div class="how" id="howGrid">
+    <div class="how-card"><b>1 — Add a PDF</b><p>Drag a file in or tap Choose. Text is extracted page by page on your device — nothing is uploaded.</p></div>
+    <div class="how-card"><b>2 — Pick a voice &amp; press play</b><p>Voices are named by how they sound — Great British Man, American Woman, Younger Woman and more. Pick one, then press play and follow the highlighted sentence.</p></div>
+    <div class="how-card"><b>3 — Control the pace</b><p>Pause, switch between 0.75×–1.5×, or skip ±15 seconds. Tap any sentence to jump straight to it.</p></div>
+  </div>
+
+  <p class="foot">Tip: the voice list comes from your browser and device, so the descriptions you see will vary — Chrome on desktop usually offers the most natural voices; on iPhone, use Safari for the best selection. The small line under the voice picker shows the original system name for reference. If playback stops on long documents, press play again — some browsers pause long speech automatically.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  var BASE_WPM = 160; // words per minute at 1.0x — used for time + 15s skip estimates
+  function wps(rate){ return (BASE_WPM/60) * rate; }
+  function fmt(sec){
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    if (m>=60){ var h=Math.floor(m/60); return h+":"+String(m%60).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+    return m+":"+String(s).padStart(2,"0");
+  }
+
+  // Elements
+  var dropzone=document.getElementById('dropzone'), fileInput=document.getElementById('fileInput'),
+      browseBtn=document.getElementById('browseBtn'), statusBar=document.getElementById('statusBar'),
+      statusTitle=document.getElementById('statusTitle'), statusSub=document.getElementById('statusSub'),
+      loadTrack=document.getElementById('loadTrack'), loadFill=document.getElementById('loadFill'),
+      errorBox=document.getElementById('errorBox'), docHead=document.getElementById('docHead'),
+      docTitle=document.getElementById('docTitle'), metaPages=document.getElementById('metaPages'),
+      metaWords=document.getElementById('metaWords'), metaDuration=document.getElementById('metaDuration'),
+      player=document.getElementById('player'), liveDot=document.getElementById('liveDot'),
+      nowPlayingLabel=document.getElementById('nowPlayingLabel'), pageLabel=document.getElementById('pageLabel'),
+      seekEl=document.getElementById('seek'), seekFill=document.getElementById('seekFill'), seekThumb=document.getElementById('seekThumb'),
+      timeElapsed=document.getElementById('timeElapsed'), timeRemaining=document.getElementById('timeRemaining'), timeTotal=document.getElementById('timeTotal'),
+      playBtn=document.getElementById('playBtn'), playIcon=document.getElementById('playIcon'), pauseIcon=document.getElementById('pauseIcon'),
+      back15Btn=document.getElementById('back15Btn'), fwd15Btn=document.getElementById('fwd15Btn'), restartBtn=document.getElementById('restartBtn'),
+      stopBtn=document.getElementById('stopBtn'), voiceSelect=document.getElementById('voiceSelect'),
+      speedGroup=document.getElementById('speedGroup'), followBtn=document.getElementById('followBtn'),
+      transcriptCard=document.getElementById('transcriptCard'), transcriptEl=document.getElementById('transcript'),
+      transcriptSub=document.getElementById('transcriptSub'), newFileBtn=document.getElementById('newFileBtn'),
+      copyTextBtn=document.getElementById('copyTextBtn');
+
+  // State
+  var doc = null; // {name, numPages, totalWords, chunks:[], pages:[] , fullText}
+  var chunks = []; // {text, words:[], wordCount, startWord, page}
+  var rate = 1.0;
+  var currentWord = 0; // global word index (best estimate, updated on boundary + timer)
+  var currentChunkIdx = 0;
+  var isPlaying = false;
+  var isPaused = false;
+  var followText = true;
+  var utteranceSeq = 0;
+  var chunkStartedAt = 0;
+  var chunkStartWord = 0;
+  var activeUtteranceText = "";
+  var tickTimer = null;
+  var selectedVoice = null;
+  var voices = [];
+
+  // ---------- Voices ----------
+  var voiceDetail = document.getElementById('voiceDetail');
+
+  var REGION_BY_LANG = {
+    'en-gb':'British','en-uk':'British','en-us':'American','en-au':'Australian','en-ca':'Canadian',
+    'en-in':'Indian','en-ie':'Irish','en-nz':'New Zealand','en-za':'South African','en-sg':'Singaporean','en-ph':'Filipino',
+    'de-de':'German','de-at':'Austrian German','de-ch':'Swiss German',
+    'fr-fr':'French','fr-ca':'Canadian French','fr-be':'Belgian French','fr-ch':'Swiss French',
+    'es-es':'Spanish','es-mx':'Mexican Spanish','es-us':'American Spanish','es-ar':'Argentinian Spanish','es-co':'Colombian Spanish','es-cl':'Chilean Spanish',
+    'it-it':'Italian','pt-br':'Brazilian Portuguese','pt-pt':'Portuguese',
+    'nl-nl':'Dutch','nl-be':'Belgian Dutch',
+    'ja-jp':'Japanese','ko-kr':'Korean','zh-cn':'Chinese','zh-tw':'Taiwanese Chinese','zh-hk':'Hong Kong Chinese',
+    'ru-ru':'Russian','pl-pl':'Polish','sv-se':'Swedish','da-dk':'Danish','nb-no':'Norwegian','no-no':'Norwegian','nn-no':'Norwegian','fi-fi':'Finnish',
+    'tr-tr':'Turkish','hi-in':'Hindi','id-id':'Indonesian','th-th':'Thai','vi-vn':'Vietnamese','uk-ua':'Ukrainian',
+    'cs-cz':'Czech','sk-sk':'Slovak','hu-hu':'Hungarian','ro-ro':'Romanian','el-gr':'Greek','he-il':'Hebrew','ar-eg':'Egyptian Arabic','ar-sa':'Arabic'
+  };
+  var LANG_BY_CODE = { en:'English', de:'German', fr:'French', es:'Spanish', it:'Italian', pt:'Portuguese', nl:'Dutch', ja:'Japanese', ko:'Korean', zh:'Chinese', ru:'Russian', pl:'Polish', sv:'Swedish', da:'Danish', nb:'Norwegian', no:'Norwegian', fi:'Finnish', tr:'Turkish', hi:'Hindi', id:'Indonesian', th:'Thai', vi:'Vietnamese', uk:'Ukrainian', cs:'Czech', sk:'Slovak', hu:'Hungarian', ro:'Romanian', el:'Greek', he:'Hebrew', ar:'Arabic' };
+
+  var FEMALE_NAMES = ['samantha','zira','susan','hazel','catherine','karen','moira','fiona','tessa','veena','allison','ava','joanna','salli','kimberly','ivy','ruth','aria','jenny','emma','ana','michelle','ashley','libby','mia','sonia','natasha','leah','amy','olivia','sophia','isabella','charlotte','evelyn','harper','ella','grace','chloe','victoria','lily','violet','nora','hannah','serena','kate','alice','claire','lucy','anna','maria','elena','laura','sara','sarah','julia','katja','marlene','petra','angelica','paulina','lucia','carmen','conchita','monica','esperanza','marisol','aurelie','virginie','amelie','celine','lea','marie','audrey','denise','sylvie','nathalie','isabelle','caroline','federica','chiara','bianca','elsa','paola','silvia','giulia','renata','fernanda','camila','mariana','aline','vitoria','kyoko','nanami','haruka','ayumi','yuna','seoyeon','jiwoo','sunhi','heami','mei','ting','xiao','hui','yan','ling','lili','hanh','linh','priya','aditi','neha','kavya','ananya','lekha','kalpana','madhur','katarzyna','zofia','agnieszka','ewa','magdalena','natalia','olga','tatiana','irina','ekaterina','anastasia','yulia','svetlana','oksana','galina','larisa','nina','milena','lucie','tereza','katerina','eliska','zuzana','eva','jana','hanna','satu','heidi','aina','elin','astrid','ingrid','liv','solveig','sigrid','kari','marit','ida','thea','sofie','maja','wilma','alma','agnes','ebba','freja','clara','mathilde','alberte','sofia','julie','camille','zoe','manon','jade','louise','ambre','louna','yuki','aiko','hana','sakura','yui','rin','akari','himari'];
+  var MALE_NAMES = ['alex','daniel','david','mark','george','james','fred','tom','thomas','arthur','brian','christopher','eric','guy','roger','ryan','aaron','albert','andrew','anthony','antonio','benjamin','brandon','carl','carlos','charles','christian','dan','diego','dominic','donald','douglas','dylan','edward','elliot','enrique','erik','ethan','evan','federico','felipe','felix','fernando','francesco','francisco','frank','gabriel','gareth','gary','gavin','geoffrey','gerald','giorgio','giovanni','giuseppe','gordon','graham','grant','gregory','guillermo','gustavo','hans','harald','harold','harry','hector','henry','herbert','hiroshi','howard','hugh','hugo','ian','igor','ivan','jacob','jacques','jaime','javier','jean','jens','jerome','jesse','jesus','jimmy','joachim','joaquin','joe','joel','johan','johann','johannes','john','jonathan','jorge','jose','josef','joseph','joshua','juan','julian','justin','karl','keith','kelvin','ken','kenneth','kevin','klaus','kurt','kyle','lambert','lamberto','lars','larry','laurent','laurence','laurie','lawrence','leandro','lee','leif','leigh','leighton','leighton','leon','leonard','leonardo','luca','matteo','alessandro','lorenzo','davide','simone','riccardo','daniele','stefano','alberto','emanuele','filippo','mattia','michele','marco','gabriele','stefan','lukas','paul','finn','luis','elias','noah','maximilian','alexander','moritz','tim','jan','niklas','simon','fabian','oliver','william','liam','owen','nathan','caleb','luke','adam','isaac','nolan','hunter','levi','lucas','aaron','connor','sebastian','logan','mason','elijah','reed','yannick','yann','stewart','stuart','stephen','steven','stewart'];
+  // Younger-sounding modern / neural voices
+  var YOUNGER_NAMES = ['aria','jenny','ana','emma','ava','allison','ivy','kimberly','salli','joanna','libby','mia','sonia','natasha','michelle','ashley','amber','lily','nora','olivia','sophia','ella','grace','chloe','isabella','charlotte','amelia','harper','evelyn','abigail','emily','camila','luna','avery','mila','scarlett','penelope','layla','lillian','addison','ellie','stella','natalie','leah','hazel','violet','aurora','savannah','audrey','brooklyn','bella','claire','skylar','anna','caroline','kennedy','samantha','maya','kinsley','naomi','aaliyah','elena','ariana','gabriella','alice','madelyn','ruby','eva','serenity','autumn','adalyn','hailey','gianna','valentina','isla','eliana','quinn','nevaeh','sadie','piper','lydia','alexa','josephine','emery','julia','delilah','arianna','vivian','kayla','lyla'];
+
+  function extractPersona(name){
+    if (!name) return "";
+    var cleaned = name
+      .replace(/\(.*?\)/g,' ')
+      .replace(/\b(microsoft|google|apple|samsung|amazon|ibm|nuance|acapela|cereproc|ivona|polly)\b/gi,' ')
+      .replace(/\b(desktop|online|natural|neural|enhanced|premium|compact|eloquence|vocalizer|voice|english|en-us|en-gb|us|uk|american|british|australian|canadian|indian|irish|scottish|welsh|male|female|man|woman|girl|boy|younger|older|adult|child|kid|teen|young|old)\b/gi,' ')
+      .replace(/[-–—_,.]/g,' ')
+      .replace(/\s+/g,' ').trim();
+    if (!cleaned) return "";
+    var parts = cleaned.split(' ').filter(Boolean);
+    // Prefer a capitalised personal name token
+    for (var i=0;i<parts.length;i++){
+      var p = parts[i].replace(/[^A-Za-zÀ-ÿ'’-]/g,'');
+      if (p && p.length>1) return p.charAt(0).toUpperCase()+p.slice(1);
+    }
+    return "";
+  }
+
+  function regionLabel(v){
+    var lang = (v.lang||'').toLowerCase().replace('_','-');
+    if (REGION_BY_LANG[lang]) return REGION_BY_LANG[lang];
+    var nameL = (v.name||'').toLowerCase();
+    if (/\buk\b|united kingdom|great britain|british/.test(nameL)) return 'British';
+    if (/\bus\b|united states|american/.test(nameL)) return 'American';
+    if (/australia/.test(nameL)) return 'Australian';
+    if (/canada/.test(nameL)) return 'Canadian';
+    if (/ireland|irish/.test(nameL)) return 'Irish';
+    if (/india/.test(nameL)) return 'Indian';
+    if (/scotland|scottish/.test(nameL)) return 'Scottish';
+    if (/wales|welsh/.test(nameL)) return 'Welsh';
+    if (/new zealand/.test(nameL)) return 'New Zealand';
+    if (/south africa/.test(nameL)) return 'South African';
+    var base = lang.split('-')[0];
+    if (LANG_BY_CODE[base]) return LANG_BY_CODE[base];
+    if (lang) return lang.toUpperCase();
+    return 'International';
+  }
+
+  function friendlyVoiceLabel(v){
+    var name = v.name||'';
+    var nameL = name.toLowerCase();
+    var persona = extractPersona(name);
+    var personaL = persona.toLowerCase();
+    var region = regionLabel(v);
+
+    var gender = '';
+    if (/\bfemale\b/.test(nameL)) gender = 'Woman';
+    else if (/\bmale\b/.test(nameL)) gender = 'Man';
+    else if (FEMALE_NAMES.indexOf(personaL)!==-1) gender = 'Woman';
+    else if (MALE_NAMES.indexOf(personaL)!==-1) gender = 'Man';
+    else {
+      // scan full name for a known first name anywhere
+      var tokens = nameL.replace(/[^a-zà-ÿ ]/g,' ').split(/\s+/);
+      for (var i=0;i<tokens.length;i++){
+        if (FEMALE_NAMES.indexOf(tokens[i])!==-1){ gender='Woman'; if(!persona) persona=tokens[i]; break; }
+        if (MALE_NAMES.indexOf(tokens[i])!==-1){ gender='Man'; if(!persona) persona=tokens[i]; break; }
+      }
+    }
+
+    var isYounger = YOUNGER_NAMES.indexOf(personaL)!==-1 || /\bana\b/.test(nameL);
+    // Microsoft Ana is explicitly a younger girl voice; Aria/Jenny read younger adult
+    var age = '';
+    if (gender==='Woman' && isYounger) age = 'Younger ';
+    if (gender==='Man' && (personaL==='ryan' || personaL==='liam' || personaL==='noah')) age = 'Younger ';
+
+    var style = '';
+    if (/natural/.test(nameL)) style = ' · Natural';
+    // Build main label
+    var main;
+    if (region==='British' && gender==='Man') main = 'Great British Man';
+    else if (region==='British' && gender==='Woman') main = 'Great British Woman';
+    else if (gender) main = region + ' ' + age + gender;
+    else main = region + ' Voice';
+
+    if (persona && main.toLowerCase().indexOf(personaL)===-1){
+      // Don't duplicate if persona is just a generic word
+      main = main + ' — ' + persona.charAt(0).toUpperCase()+persona.slice(1);
+    }
+    return main + style;
+  }
+
+  function updateVoiceDetail(){
+    if (!voiceDetail) return;
+    if (!selectedVoice){
+      voiceDetail.innerHTML = 'Using your browser&rsquo;s default voice. Pick a description above to change it — e.g. <strong>Great British Man</strong> or <strong>Younger Woman</strong>.';
+      return;
+    }
+    var friendly = friendlyVoiceLabel(selectedVoice);
+    voiceDetail.innerHTML = '<strong>'+friendly.replace(/</g,'&lt;')+'</strong> · System voice: '+ (selectedVoice.name||'').replace(/</g,'&lt;') + ' ('+(selectedVoice.lang||'')+')' + (selectedVoice.localService ? ' · On-device' : ' · Online');
+  }
+
+  function loadVoices(){
+    if (!('speechSynthesis' in window)) return;
+    voices = speechSynthesis.getVoices() || [];
+    if (!voices.length) return;
+    var prev = voiceSelect.value;
+    voiceSelect.innerHTML = "";
+    var def = document.createElement('option'); def.value=""; def.textContent="Default voice — your browser's pick"; voiceSelect.appendChild(def);
+    // Prefer English voices first, keep all
+    var sorted = voices.slice().sort(function(a,b){
+      var ae = /^en/i.test(a.lang)?0:1, be = /^en/i.test(b.lang)?0:1;
+      return ae-be || friendlyVoiceLabel(a).localeCompare(friendlyVoiceLabel(b)) || a.name.localeCompare(b.name);
+    });
+    var seen = {};
+    sorted.forEach(function(v){
+      var label = friendlyVoiceLabel(v);
+      var base = label;
+      var n = (seen[base]||0) + 1; seen[base]=n;
+      if (n>1) label = base + ' ' + n;
+      var o=document.createElement('option');
+      o.value=v.name+"||"+v.lang; o.textContent=label;
+      o.title = v.name + " ("+v.lang+")";
+      voiceSelect.appendChild(o);
+    });
+    if (prev) voiceSelect.value = prev;
+    applyVoiceSelection();
+  }
+  function applyVoiceSelection(){
+    var val = voiceSelect.value;
+    if (!val){ selectedVoice=null; updateVoiceDetail(); return; }
+    var parts = val.split("||");
+    selectedVoice = voices.find(function(v){ return v.name===parts[0] && v.lang===parts[1]; }) || null;
+    updateVoiceDetail();
+  }
+  if ('speechSynthesis' in window){
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  voiceSelect.addEventListener('change', function(){
+    applyVoiceSelection();
+    if (isPlaying && !isPaused){ restartFromWord(currentWord); }
+  });
+
+  // ---------- File handling ----------
+  function showError(msg){ errorBox.textContent = msg; errorBox.classList.add('show'); }
+  function clearError(){ errorBox.textContent=""; errorBox.classList.remove('show'); }
+  function setLoading(on, title, sub, pct){
+    statusBar.classList.toggle('show', !!on);
+    loadTrack.classList.toggle('show', !!on);
+    if (title) statusTitle.textContent = title;
+    if (sub) statusSub.textContent = sub;
+    if (typeof pct==='number') loadFill.style.width = Math.round(pct*100)+"%";
+  }
+
+  dropzone.addEventListener('click', function(e){ if(e.target!==browseBtn) fileInput.click(); });
+  browseBtn.addEventListener('click', function(e){ e.stopPropagation(); fileInput.click(); });
+  dropzone.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }});
+  ['dragenter','dragover'].forEach(function(ev){ dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add('dragover'); }); });
+  ['dragleave','drop'].forEach(function(ev){ dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove('dragover'); }); });
+  dropzone.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.addEventListener('change', function(){ if(fileInput.files[0]) handleFile(fileInput.files[0]); fileInput.value=""; });
+  newFileBtn.addEventListener('click', function(){ stopPlayback(true); fileInput.click(); });
+
+  async function handleFile(file){
+    clearError();
+    if (!/\.pdf$/i.test(file.name) && file.type!=="application/pdf"){
+      showError("That file doesn't look like a PDF. Please choose a .pdf file.");
+      return;
+    }
+    if (!window.pdfjsLib){ showError("The PDF reader library couldn't load. Check your connection and try again."); return; }
+    if (!('speechSynthesis' in window)){ showError("Your browser doesn't support text-to-speech, so this page can't read aloud. Try Chrome, Edge, or Safari."); return; }
+    stopPlayback(true);
+    setLoading(true, "Reading “"+file.name+"”…", "Opening document", 0.02);
+    try{
+      var buf = await file.arrayBuffer();
+      var pdf = await pdfjsLib.getDocument({data: buf}).promise;
+      var numPages = pdf.numPages;
+      var pageTexts = [];
+      var fullParts = [];
+      for (var p=1; p<=numPages; p++){
+        setLoading(true, "Reading “"+file.name+"”…", "Extracting page "+p+" of "+numPages, p/numPages);
+        var page = await pdf.getPage(p);
+        var tc = await page.getTextContent();
+        // Reconstruct lines using transform Y changes
+        var lines = [], curY = null, curLine = "";
+        tc.items.forEach(function(it){
+          var y = Math.round(it.transform[5]);
+          if (curY===null){ curY=y; curLine=it.str; }
+          else if (Math.abs(y-curY) > 2){ lines.push(curLine); curLine=it.str; curY=y; }
+          else { curLine += (curLine && !curLine.endsWith(" ") && !it.str.startsWith(" ") ? " " : "") + it.str; }
+          if (it.hasEOL){ lines.push(curLine); curLine=""; curY=null; }
+        });
+        if (curLine) lines.push(curLine);
+        var text = lines.join("\n").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+        pageTexts.push({page:p, text:text});
+        if (text) fullParts.push(text);
+      }
+      var fullText = fullParts.join("\n\n");
+      var totalWords = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
+      if (!totalWords){
+        setLoading(false);
+        showError("No readable text was found in this PDF. This usually means it's a scanned image PDF. Try a PDF with selectable text, or run this one through OCR first.");
+        return;
+      }
+      buildChunks(pageTexts);
+      doc = { name: file.name, numPages: numPages, totalWords: totalWords, fullText: fullText };
+      renderDoc();
+      setLoading(false);
+      // Scroll player into view on small screens
+      setTimeout(function(){ player.scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+    }catch(err){
+      console.error(err);
+      setLoading(false);
+      showError("Couldn't open that PDF — it may be password-protected or damaged. Try another file. ("+(err && err.message ? err.message : "unknown error")+")");
+    }
+  }
+
+  function splitSentences(text){
+    // Split on sentence enders, keep chunks <= ~220 chars for reliable TTS
+    var raw = text.replace(/\s+/g," ").match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [text];
+    var out=[];
+    raw.forEach(function(s){
+      s=s.trim(); if(!s) return;
+      if (s.length<=240){ out.push(s); return; }
+      // Long sentence: split on commas/semicolons
+      var parts = s.split(/(?<=[,;:])\s+/);
+      var buf="";
+      parts.forEach(function(pt){
+        if ((buf+" "+pt).trim().length>220 && buf){ out.push(buf.trim()); buf=pt; }
+        else buf = buf ? buf+" "+pt : pt;
+      });
+      if (buf.trim()) out.push(buf.trim());
+    });
+    return out.filter(Boolean);
+  }
+
+  function buildChunks(pageTexts){
+    chunks = [];
+    var gWord = 0;
+    pageTexts.forEach(function(pt){
+      if (!pt.text) return;
+      // Split page into paragraphs first, then sentences
+      var paras = pt.text.split(/\n\s*\n|\n/);
+      paras.forEach(function(para){
+        var sents = splitSentences(para);
+        sents.forEach(function(s){
+          var words = s.split(/\s+/).filter(Boolean);
+          if (!words.length) return;
+          chunks.push({ text:s, words:words, wordCount:words.length, startWord:gWord, page:pt.page, paraBreak:false });
+          gWord += words.length;
+        });
+        if (chunks.length) chunks[chunks.length-1].paraBreak = true;
+      });
+    });
+  }
+
+  function renderDoc(){
+    docTitle.textContent = doc.name;
+    metaPages.textContent = doc.numPages + (doc.numPages===1 ? " page" : " pages");
+    metaWords.textContent = doc.totalWords.toLocaleString() + " words";
+    metaDuration.textContent = "≈ " + fmt(doc.totalWords / wps(rate)) + " at " + rate + "×";
+    docHead.classList.add('show');
+    player.classList.add('show');
+    transcriptCard.classList.add('show');
+    transcriptSub.textContent = chunks.length.toLocaleString() + " sentences · tap any sentence to jump there";
+    // Render transcript
+    transcriptEl.innerHTML = "";
+    var lastPage = 0, currentPara = null;
+    chunks.forEach(function(ch, idx){
+      if (ch.page !== lastPage){
+        lastPage = ch.page;
+        var marker = document.createElement('div');
+        marker.className = "page-marker"; marker.textContent = "Page " + ch.page;
+        transcriptEl.appendChild(marker);
+        currentPara = null;
+      }
+      if (!currentPara){
+        currentPara = document.createElement('p'); currentPara.className="para";
+        transcriptEl.appendChild(currentPara);
+      }
+      var span = document.createElement('span');
+      span.className="chunk"; span.dataset.idx=idx; span.textContent = ch.text + " ";
+      span.title = "Play from here — page " + ch.page;
+      span.addEventListener('click', function(){ seekToWord(ch.startWord, true); });
+      currentPara.appendChild(span);
+      if (ch.paraBreak) currentPara = null;
+    });
+    currentWord = 0; currentChunkIdx = 0; isPlaying=false; isPaused=false;
+    updatePlayUI(); updateProgressUI(); highlightChunk(0, false);
+  }
+
+  // ---------- Playback engine ----------
+  function chunkIndexForWord(w){
+    if (!chunks.length) return 0;
+    if (w<=0) return 0;
+    if (w>=doc.totalWords) return chunks.length-1;
+    var lo=0, hi=chunks.length-1, ans=0;
+    while(lo<=hi){ var mid=(lo+hi)>>1; if(chunks[mid].startWord<=w){ ans=mid; lo=mid+1; } else hi=mid-1; }
+    return ans;
+  }
+  function totalSeconds(){ return doc ? doc.totalWords / wps(rate) : 0; }
+  function elapsedSeconds(){ return doc ? currentWord / wps(rate) : 0; }
+
+  function speakFromWord(wordIdx){
+    if (!doc || !chunks.length) return;
+    wordIdx = Math.max(0, Math.min(wordIdx, doc.totalWords-1));
+    var idx = chunkIndexForWord(wordIdx);
+    var ch = chunks[idx];
+    var offsetInChunk = Math.max(0, wordIdx - ch.startWord);
+    var textToSpeak = offsetInChunk>0 ? ch.words.slice(offsetInChunk).join(" ") : ch.text;
+    currentChunkIdx = idx;
+    currentWord = wordIdx;
+    chunkStartWord = wordIdx;
+    activeUtteranceText = textToSpeak;
+    chunkStartedAt = Date.now();
+    var seq = ++utteranceSeq;
+    speechSynthesis.cancel();
+    // Small delay after cancel — required in Chrome/Safari or the new utterance is swallowed
+    setTimeout(function(){
+      if (seq !== utteranceSeq) return;
+      var u = new SpeechSynthesisUtterance(textToSpeak);
+      u.rate = rate; u.pitch = 1;
+      if (selectedVoice) u.voice = selectedVoice;
+      u.onboundary = function(e){
+        if (seq !== utteranceSeq) return;
+        if (typeof e.charIndex === 'number'){
+          var spoken = textToSpeak.slice(0, e.charIndex).split(/\s+/).filter(Boolean).length;
+          currentWord = Math.min(chunkStartWord + spoken, doc.totalWords);
+          updateProgressUI();
+        }
+      };
+      u.onend = function(){
+        if (seq !== utteranceSeq) return;
+        // Advance to next chunk
+        var next = idx + 1;
+        if (next >= chunks.length){
+          currentWord = doc.totalWords;
+          isPlaying=false; isPaused=false;
+          updatePlayUI(); updateProgressUI(); highlightChunk(-1,false);
+          nowPlayingLabel.textContent = "FINISHED";
+          liveDot.classList.remove('on');
+          stopTick();
+          return;
+        }
+        speakFromWord(chunks[next].startWord);
+      };
+      u.onerror = function(e){
+        if (seq !== utteranceSeq) return;
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        // 'synthesis-failed' etc: try to continue to next chunk once
+        console.warn('TTS error', e.error);
+      };
+      isPlaying = true; isPaused = false;
+      speechSynthesis.speak(u);
+      updatePlayUI(); highlightChunk(idx, true);
+      startTick();
+      nowPlayingLabel.textContent = "NOW READING";
+      liveDot.classList.add('on');
+    }, 60);
+  }
+
+  function startTick(){
+    stopTick();
+    tickTimer = setInterval(function(){
+      if (!isPlaying || isPaused || !doc) return;
+      // Interpolate word position inside current chunk between boundary events
+      var ch = chunks[currentChunkIdx];
+      if (ch){
+        var chunkDurMs = (ch.wordCount / wps(rate)) * 1000;
+        var elapsedInChunk = Date.now() - chunkStartedAt;
+        // Only nudge forward if boundary events are stale (some browsers fire few boundaries)
+        var estWord = chunkStartWord + Math.floor((elapsedInChunk/1000) * wps(rate));
+        var chunkEnd = ch.startWord + ch.wordCount;
+        if (estWord > currentWord && estWord < chunkEnd) { currentWord = estWord; }
+      }
+      updateProgressUI();
+    }, 250);
+  }
+  function stopTick(){ if (tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
+
+  function play(){
+    if (!doc) return;
+    if (!('speechSynthesis' in window)) return;
+    if (isPaused && speechSynthesis.paused){
+      speechSynthesis.resume();
+      isPaused = false; isPlaying = true;
+      chunkStartedAt = Date.now() - ((currentWord - chunkStartWord)/wps(rate))*1000;
+      updatePlayUI(); startTick();
+      nowPlayingLabel.textContent = "NOW READING"; liveDot.classList.add('on');
+      return;
+    }
+    if (currentWord >= doc.totalWords) currentWord = 0;
+    speakFromWord(currentWord);
+  }
+  function pause(){
+    if (!('speechSynthesis' in window)) return;
+    if (speechSynthesis.speaking && !speechSynthesis.paused){
+      try{ speechSynthesis.pause(); }catch(e){}
+      isPaused = true; isPlaying = true;
+      updatePlayUI(); stopTick();
+      nowPlayingLabel.textContent = "PAUSED"; liveDot.classList.remove('on');
+      // Fallback check: if pause didn't take (some Android browsers), cancel & remember position
+      setTimeout(function(){
+        if (isPaused && !speechSynthesis.paused && speechSynthesis.speaking){
+          utteranceSeq++; speechSynthesis.cancel();
+          // isPlaying stays true but engine stopped; play() will restart from currentWord
+          speechSynthesis._musePauseFallback = true;
+        }
+      }, 120);
+    }
+  }
+  function stopPlayback(resetPosition){
+    utteranceSeq++;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    isPlaying=false; isPaused=false; stopTick();
+    if (resetPosition){ currentWord=0; currentChunkIdx=0; }
+    updatePlayUI(); updateProgressUI();
+    nowPlayingLabel.textContent = doc ? "READY" : "READY";
+    liveDot.classList.remove('on');
+    if (resetPosition) highlightChunk(doc?0:-1,false);
+  }
+  function restartFromWord(w){
+    var wasPlaying = isPlaying;
+    utteranceSeq++;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    isPlaying=false; isPaused=false; stopTick();
+    currentWord = w;
+    if (wasPlaying) speakFromWord(w); else { updatePlayUI(); updateProgressUI(); highlightChunk(chunkIndexForWord(w), false); }
+  }
+  function seekToWord(w, autoplay){
+    w = Math.max(0, Math.min(w, doc ? doc.totalWords : 0));
+    if (autoplay || isPlaying){
+      speakFromWord(w);
+    } else {
+      utteranceSeq++;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      isPlaying=false; isPaused=false;
+      currentWord=w; currentChunkIdx=chunkIndexForWord(w);
+      updatePlayUI(); updateProgressUI(); highlightChunk(currentChunkIdx,false);
+      nowPlayingLabel.textContent="READY"; liveDot.classList.remove('on');
+    }
+  }
+
+  function skipSeconds(deltaSec){
+    if (!doc) return;
+    var deltaWords = Math.round(deltaSec * wps(rate));
+    var target = Math.max(0, Math.min(currentWord + deltaWords, doc.totalWords-1));
+    if (isPlaying && !isPaused){
+      speakFromWord(target);
+    } else if (isPaused){
+      // Cancel paused utterance and cue at target, staying paused-state ready
+      utteranceSeq++; speechSynthesis.cancel(); isPaused=false; isPlaying=false;
+      currentWord=target; currentChunkIdx=chunkIndexForWord(target);
+      updatePlayUI(); updateProgressUI(); highlightChunk(currentChunkIdx,false);
+      nowPlayingLabel.textContent="READY — "+(deltaSec>0?"+":"")+deltaSec+"s"; liveDot.classList.remove('on');
+    } else {
+      seekToWord(target, false);
+    }
+  }
+
+  // ---------- UI updates ----------
+  function updatePlayUI(){
+    var showPause = isPlaying && !isPaused;
+    playIcon.style.display = showPause ? "none" : "";
+    pauseIcon.style.display = showPause ? "" : "none";
+    playBtn.setAttribute('aria-label', showPause ? "Pause" : "Play");
+  }
+  function highlightChunk(idx, scroll){
+    var prev = transcriptEl.querySelector('.chunk.active');
+    if (prev) prev.classList.remove('active');
+    if (idx>=0 && chunks[idx]){
+      var el = transcriptEl.querySelector('.chunk[data-idx="'+idx+'"]');
+      if (el){
+        el.classList.add('active');
+        pageLabel.textContent = "PAGE " + chunks[idx].page + " / " + doc.numPages;
+        if (scroll && followText){
+          // Scroll only the transcript container, not the whole page
+          var top = el.offsetTop - transcriptEl.clientHeight*0.35;
+          transcriptEl.scrollTo({top: Math.max(0,top), behavior:'smooth'});
+        }
+      }
+    }
+  }
+  function updateProgressUI(){
+    if (!doc){ return; }
+    var total = totalSeconds(), el = elapsedSeconds();
+    var pct = total>0 ? Math.min(100, (el/total)*100) : 0;
+    seekFill.style.width = pct+"%";
+    seekThumb.style.left = pct+"%";
+    seekEl.setAttribute('aria-valuenow', Math.round(pct));
+    timeElapsed.textContent = fmt(el);
+    timeTotal.textContent = fmt(total);
+    timeRemaining.textContent = "−"+fmt(Math.max(0,total-el))+" remaining";
+    metaDuration.textContent = "≈ " + fmt(total) + " at " + rate + "×";
+    var idx = chunkIndexForWord(Math.min(currentWord, doc.totalWords-1));
+    if (idx !== currentChunkIdx && isPlaying){ /* boundary-driven highlight handled in speak */ }
+    if (!isPlaying) pageLabel.textContent = "PAGE " + (chunks[idx]?chunks[idx].page:1) + " / " + doc.numPages;
+    // Keep highlight in sync when seeking while stopped
+    if (!isPlaying){
+      var activeEl = transcriptEl.querySelector('.chunk.active');
+      var activeIdx = activeEl ? parseInt(activeEl.dataset.idx,10) : -1;
+      if (activeIdx !== idx) highlightChunk(idx,false);
+    }
+  }
+
+  // Controls wiring
+  playBtn.addEventListener('click', function(){
+    if (!doc) return;
+    if (isPlaying && !isPaused) pause();
+    else {
+      // If pause-fallback was used, speechSynthesis.paused is false — just speak
+      if (window.speechSynthesis && speechSynthesis._musePauseFallback){ speechSynthesis._musePauseFallback=false; speakFromWord(currentWord); return; }
+      play();
+    }
+  });
+  back15Btn.addEventListener('click', function(){ skipSeconds(-15); });
+  fwd15Btn.addEventListener('click', function(){ skipSeconds(15); });
+  restartBtn.addEventListener('click', function(){ if(!doc) return; if(isPlaying) speakFromWord(0); else seekToWord(0,false); });
+  stopBtn.addEventListener('click', function(){ stopPlayback(true); nowPlayingLabel.textContent="READY"; });
+
+  speedGroup.addEventListener('click', function(e){
+    var btn = e.target.closest('.speed-btn'); if(!btn) return;
+    rate = parseFloat(btn.dataset.rate);
+    speedGroup.querySelectorAll('.speed-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+    updateProgressUI();
+    if (isPlaying && !isPaused) restartFromWord(currentWord);
+    else if (isPaused){ utteranceSeq++; speechSynthesis.cancel(); isPaused=false; isPlaying=false; updatePlayUI(); nowPlayingLabel.textContent="READY"; liveDot.classList.remove('on'); }
+  });
+
+  followBtn.addEventListener('click', function(){
+    followText = !followText;
+    followBtn.classList.toggle('active', followText);
+    followBtn.setAttribute('aria-pressed', String(followText));
+  });
+
+  // Seek bar: click / drag
+  var seeking=false;
+  function seekFromEvent(e){
+    var rect = seekEl.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    var frac = Math.max(0, Math.min(1, x/rect.width));
+    if (doc) seekToWord(Math.floor(frac*doc.totalWords), isPlaying && !isPaused);
+  }
+  seekEl.addEventListener('pointerdown', function(e){ seeking=true; seekEl.setPointerCapture(e.pointerId); seekFromEvent(e); });
+  seekEl.addEventListener('pointermove', function(e){ if(seeking) seekFromEvent(e); });
+  seekEl.addEventListener('pointerup', function(){ seeking=false; });
+  seekEl.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'){ e.preventDefault(); skipSeconds(15); }
+    if (e.key==='ArrowLeft'){ e.preventDefault(); skipSeconds(-15); }
+  });
+
+  copyTextBtn.addEventListener('click', async function(){
+    if (!doc) return;
+    try{ await navigator.clipboard.writeText(doc.fullText); copyTextBtn.textContent="Copied ✓"; }
+    catch(e){ copyTextBtn.textContent="Copy failed"; }
+    setTimeout(function(){ copyTextBtn.textContent="Copy text"; }, 1600);
+  });
+
+  // Keyboard shortcuts (ignore when typing in a field)
+  document.addEventListener('keydown', function(e){
+    if (!doc) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+    if (e.code==='Space' && tag!=='BUTTON'){ e.preventDefault(); playBtn.click(); }
+    else if (e.key==='ArrowRight' && !e.metaKey && !e.ctrlKey){ /* only when seek not focused handled above; global: */ if(document.activeElement!==seekEl){ skipSeconds(15); } }
+    else if (e.key==='ArrowLeft' && !e.metaKey && !e.ctrlKey){ if(document.activeElement!==seekEl){ skipSeconds(-15); } }
+  });
+
+  // Keep Chrome long-session TTS alive: periodic resume while playing
+  setInterval(function(){
+    if (isPlaying && !isPaused && 'speechSynthesis' in window && speechSynthesis.speaking && !speechSynthesis.paused){
+      // Chrome bug workaround: nudge resume
+      try{ speechSynthesis.resume(); }catch(e){}
+    }
+  }, 10000);
+
+  window.addEventListener('beforeunload', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); });
+
+  if (!('speechSynthesis' in window)){
+    showError("This browser doesn't support text-to-speech. Try Chrome, Edge, or Safari to use the reader.");
+    playBtn.disabled = true;
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
