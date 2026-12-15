@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 14, 2026, 3:29 PM PT",
-  "asOfShort": "DEC 14, 3:29 PM PT",
+  "asOf": "Dec 14, 2026, 4:45 PM PT",
+  "asOfShort": "DEC 14, 4:45 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -90,15 +90,15 @@
       "model": "Model Y",
       "batt": 69,
       "usable": 69,
-      "range": 208,
+      "range": 209,
       "limit": 80,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 119,
-      "tempOut": 81,
+      "tempIn": 91,
+      "tempOut": 74,
       "tires": [
         "45.0",
         "44.6",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 208,
+      "idealRange": 209,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-14 15:02:03"
+      "carDataAt": "2026-12-14 16:45:12"
     }
   }
 }
