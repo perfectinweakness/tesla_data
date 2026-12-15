@@ -1,23 +1,23 @@
 {
-  "asOf": "Dec 14, 2026, 5:58 PM PT",
-  "asOfShort": "DEC 14, 5:58 PM PT",
+  "asOf": "Dec 14, 2026, 7:52 PM PT",
+  "asOfShort": "DEC 14, 7:52 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 86,
-      "usable": 86,
-      "range": 258,
+      "batt": 81,
+      "usable": 81,
+      "range": 244,
       "limit": 88,
       "state": "Online",
       "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
-      "tempIn": 76,
-      "tempOut": 72,
+      "tempIn": 32,
+      "tempOut": 65,
       "tires": [
-        "51.9",
+        "52.2",
         "50.8",
         "51.1",
         "50.8"
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 88%"
       ],
-      "idealRange": 258,
+      "idealRange": 244,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -50,12 +50,12 @@
       "schedMode": "StartAt",
       "energyAdded": 38.24,
       "milesAdded": 101.5,
-      "tempSetDriver": 69,
-      "tempSetPass": 69,
-      "climateOn": true,
-      "autoConditioning": true,
+      "tempSetDriver": 68,
+      "tempSetPass": 68,
+      "climateOn": false,
+      "autoConditioning": false,
       "preconditioning": false,
-      "fan": 3,
+      "fan": 0,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-14 17:58:04"
+      "carDataAt": "2026-12-14 19:52:03"
     },
     "my": {
       "name": "Why not?",
