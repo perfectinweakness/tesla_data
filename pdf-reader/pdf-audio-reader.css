@@ -133,3 +133,9 @@
   .foot{margin-top:18px;text-align:center;color:var(--muted2);font-size:12.5px;line-height:1.6;padding:0 10px}
   .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   input[type=file].hidden-input{display:none}
+
+
+/* === Full-screen web-app mode (kyleafield.com embed) === */
+html,body{height:100%}
+body{overflow:hidden !important}
+.wrap{position:fixed !important;inset:0;width:100%;max-width:none !important;height:100dvh;margin:0 !important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);z-index:100000}
