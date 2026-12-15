@@ -1,0 +1,14 @@
+{
+  "name": "PDF Audio Reader",
+  "short_name": "PDF Reader",
+  "description": "Listen to any PDF, hands-free. Reads PDFs aloud right in your browser.",
+  "start_url": "https://kyleafield.com/pdf-audio-reader/",
+  "scope": "https://kyleafield.com/pdf-audio-reader/",
+  "display": "standalone",
+  "background_color": "#f2f3f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    {"src": "https://cdn.jsdelivr.net/gh/perfectinweakness/tesla_data@main/pdf-reader/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "https://cdn.jsdelivr.net/gh/perfectinweakness/tesla_data@main/pdf-reader/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
