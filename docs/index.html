@@ -639,7 +639,7 @@ self.onmessage = async function(e){
   var kokoroVoice = 'af_heart';
   var kWorker = null, kLoadState = 'idle', kSeq = 0, kReqId = 0;
   var kCache = {}, kPending = {}, kWaitPlay = null, kPendingPlay = null, kUtter = null;
-  var kDevice = 'wasm', kDtype = 'q8', kWasmRetry = false;
+  var kDevice = 'wasm', kDtype = 'q8', kCompat = false;
   var kCapsPromise = null;
   var kBufferWait = null, kBufferTimer = null;
   var kGenSamples = [];
@@ -679,17 +679,22 @@ self.onmessage = async function(e){
     var publish = function(){
       var gpu = (kDevice === 'webgpu');
       var el = document.getElementById('vpSize');
-      if (el) el.textContent = gpu ? 'about 160 MB \u00b7 GPU pack' : 'about 92 MB \u00b7 CPU pack';
+      if (el) el.textContent = 'about 160 MB \u00b7 GPU pack';
       var ac = document.getElementById('vpAccel');
-      if (ac) ac.textContent = gpu ? 'GPU acceleration is available on this device \u2014 generation will be fast.'
-                                   : 'GPU acceleration is not available in this browser \u2014 the CPU pack generates slowly.';
+      if (ac) ac.textContent = kCompat
+        ? 'GPU is available in compatibility mode \u2014 experimental on this device. The first countdown will show whether it is fast enough.'
+        : 'GPU acceleration is available on this device \u2014 generation will be fast.';
       var vm = document.getElementById('voiceMode');
-      if (vm) vm.textContent = gpu ? '\u00b7 GPU' : '\u00b7 CPU';
+      if (vm) vm.textContent = gpu ? (kCompat ? ' \u00b7 GPU compat' : ' \u00b7 GPU') : '';
     };
     if (!('gpu' in navigator) || !navigator.gpu.requestAdapter){ publish(); return Promise.resolve(); }
     return navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
       .then(function(a){ return a || navigator.gpu.requestAdapter(); })
-      .then(function(a){ if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; } })
+      .then(function(a){
+        if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; return null; }
+        return navigator.gpu.requestAdapter({ featureLevel: 'compatibility' }).catch(function(){ return null; });
+      })
+      .then(function(a){ if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; kCompat = true; } })
       .catch(function(){})
       .then(publish);
   }
