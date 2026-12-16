@@ -361,9 +361,10 @@ self.onmessage = async function(e){
     } catch(err){ self.postMessage({ type: 'load-error', message: String((err && err.message) || err) }); }
   } else if (m.type === 'generate'){
     try {
+      const t0 = Date.now();
       const out = await tts.generate(m.text, { voice: m.voice });
       const buf = encodeWav(out.audio, out.sampling_rate);
-      self.postMessage({ type: 'audio', id: m.id, buffer: buf, duration: out.audio.length / out.sampling_rate }, [buf]);
+      self.postMessage({ type: 'audio', id: m.id, buffer: buf, duration: out.audio.length / out.sampling_rate, genMs: Date.now() - t0 }, [buf]);
     } catch(err){ self.postMessage({ type: 'gen-error', id: m.id, message: String((err && err.message) || err) }); }
   }
 };
@@ -637,6 +638,8 @@ self.onmessage = async function(e){
   var kokoroVoice = 'af_heart';
   var kWorker = null, kLoadState = 'idle', kSeq = 0, kReqId = 0;
   var kCache = {}, kPending = {}, kWaitPlay = null, kPendingPlay = null, kUtter = null;
+  var kBufferWait = null, kBufferTimer = null;
+  var kGenSamples = [];
   var kProgressFiles = {};
 
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -722,6 +725,7 @@ self.onmessage = async function(e){
       entry.state = 'ready';
       entry.url = URL.createObjectURL(new Blob([m.buffer], { type: 'audio/wav' }));
       entry.duration = m.duration;
+      if (m.genMs > 0 && m.duration > 0){ kGenSamples.push(m.duration / (m.genMs / 1000)); if (kGenSamples.length > 6) kGenSamples.shift(); }
       if (kPendingPlay && kPendingPlay.key === pend.key){
         var pp = kPendingPlay; kPendingPlay = null;
         if (pp.seq === kSeq && isPlaying && !isPaused) kPlayKey(pend.key);
@@ -780,7 +784,57 @@ self.onmessage = async function(e){
       updateProgressUI();
     }, 120);
   }
-  function kSpeakFromWord(wordIdx){
+  function kGenRate(){
+    if (!kGenSamples.length) return 0;
+    var s = 0; kGenSamples.forEach(function(x){ s += x; });
+    return s / kGenSamples.length;
+  }
+  function kBankAhead(idx, fromWord){
+    var total = 0, word = fromWord, guard = 0;
+    while (idx < chunks.length && guard++ < 60){
+      if (word >= chunks[idx].startWord + chunks[idx].wordCount){ idx++; if (idx >= chunks.length) break; word = chunks[idx].startWord; }
+      var seg = kSegmentFor(idx, word);
+      var e = kCache[idx + ':' + seg.startWord];
+      if (!e || e.state !== 'ready') break;
+      total += e.duration || 0;
+      word = seg.startWord + seg.words;
+    }
+    return total;
+  }
+  function kRequestFill(idx, fromWord, wantSec){
+    var covered = 0, word = fromWord, guard = 0;
+    while (idx < chunks.length && covered < wantSec && guard++ < 40){
+      if (word >= chunks[idx].startWord + chunks[idx].wordCount){ idx++; if (idx >= chunks.length) break; word = chunks[idx].startWord; }
+      var r = kRequestSegment(idx, word);
+      if (!r) break;
+      covered += r.seg.words / 2.6667;
+      word = r.seg.startWord + r.seg.words;
+    }
+  }
+  function kClearBuffer(){
+    kBufferWait = null;
+    if (kBufferTimer){ clearInterval(kBufferTimer); kBufferTimer = null; }
+  }
+  function kBufferTick(){
+    if (!kBufferWait) return;
+    if (kBufferWait.seq !== kSeq || !isPlaying || isPaused){ kClearBuffer(); return; }
+    var idx = chunkIndexForWord(kBufferWait.word);
+    var bank = kBankAhead(idx, kBufferWait.word);
+    if (bank >= kBufferWait.target){
+      var w = kBufferWait.word;
+      kClearBuffer();
+      kSpeakFromWord(w, 0);
+      return;
+    }
+    var rate = kGenRate();
+    if (rate > 0){
+      var est = Math.max(1, Math.ceil((kBufferWait.target - bank) / rate));
+      nowPlayingLabel.textContent = 'READY TO PLAY IN ~' + est + 's';
+    } else {
+      nowPlayingLabel.textContent = 'BUFFERING\u2026';
+    }
+  }
+  function kSpeakFromWord(wordIdx, targetSec){
     if (!doc || !chunks.length) return;
     utteranceSeq++;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -794,6 +848,7 @@ self.onmessage = async function(e){
     activeSpokenWords = ch.wordCount - offset;
     playheadFloat = wordIdx; floatBase = wordIdx; floatBaseAt = Date.now(); floatVel = 0;
     var seq = ++kSeq;
+    kClearBuffer();
     if (kAudio){ try{ kAudio.pause(); }catch(e){} }
     isPlaying = true; isPaused = false;
     updatePlayUI(); highlightChunk(idx, true);
@@ -804,22 +859,19 @@ self.onmessage = async function(e){
       if (kLoadState === 'idle' || kLoadState === 'error') startPackLoad();
       return;
     }
-    nowPlayingLabel.textContent = 'NOW READING';
-    var req = kRequestSegment(idx, wordIdx);
-    if (req){
-      var pIdx = idx, pWord = req.seg.startWord + req.seg.words;
-      for (var pi = 0; pi < 5; pi++){
-        if (pIdx >= chunks.length) break;
-        if (pWord >= chunks[pIdx].startWord + chunks[pIdx].wordCount){ pIdx++; if (pIdx >= chunks.length) break; pWord = chunks[pIdx].startWord; }
-        var pr = kRequestSegment(pIdx, pWord);
-        if (!pr) break;
-        pWord = pr.seg.startWord + pr.seg.words;
-      }
+    var target = (typeof targetSec === 'number') ? targetSec : 25;
+    kRequestFill(idx, wordIdx, target + 45);
+    var first = kRequestSegment(idx, wordIdx);
+    if (first && first.entry.state === 'error'){ fallbackToDevice('Voice generation failed.'); return; }
+    var bank = kBankAhead(idx, wordIdx);
+    if (bank >= target && first && first.entry.state === 'ready'){
+      nowPlayingLabel.textContent = 'NOW READING';
+      kPlayKey(first.key); startKTick(); return;
     }
-    var entry = req ? req.entry : null;
-    if (entry && entry.state === 'ready'){ kPlayKey(req.key); startKTick(); }
-    else if (entry && entry.state === 'error'){ fallbackToDevice('Voice generation failed.'); }
-    else { kPendingPlay = { key: req.key, seq: seq }; nowPlayingLabel.textContent = 'GENERATING\u2026'; startKTick(); }
+    kBufferWait = { word: wordIdx, seq: seq, target: target };
+    if (kBufferTimer) clearInterval(kBufferTimer);
+    kBufferTimer = setInterval(kBufferTick, 500);
+    kBufferTick();
   }
   var kWarmPending = false;
   function kWarmup(){
@@ -983,7 +1035,7 @@ self.onmessage = async function(e){
         return;
       }
       if (currentWord >= doc.totalWords) currentWord = 0;
-      kSpeakFromWord(currentWord);
+      kSpeakFromWord(currentWord, 45);
       return;
     }
     if (!('speechSynthesis' in window)) return;
@@ -1000,6 +1052,7 @@ self.onmessage = async function(e){
   }
   function pause(){
     if (engine === 'kokoro'){
+      kClearBuffer();
       if (kAudio && !kAudio.paused){ try{ kAudio.pause(); }catch(e){} }
       isPaused = true; isPlaying = true;
       updatePlayUI(); stopTick();
@@ -1025,6 +1078,7 @@ self.onmessage = async function(e){
   function stopPlayback(resetPosition){
     utteranceSeq++;
     kSeq++; kWaitPlay = null; kPendingPlay = null;
+    kClearBuffer();
     if (kAudio){ try{ kAudio.pause(); }catch(e){} }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     isPlaying=false; isPaused=false; stopTick();
