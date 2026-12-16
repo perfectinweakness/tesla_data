@@ -152,6 +152,12 @@
   .how-card b{font-size:13.5px;display:block;margin-bottom:5px}
   .how-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
   .foot{margin-top:18px;text-align:center;color:var(--muted2);font-size:12.5px;line-height:1.6;padding:0 10px}
+  .intro,.dropzone{transition:opacity .28s ease}
+  .intro.leaving,.dropzone.leaving{opacity:0}
+  body.doc-open .intro,body.doc-open .dropzone{display:none}
+  .fade-in{animation:fadeUp .38s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion: reduce){.fade-in{animation:none}.intro,.dropzone{transition:none}}
   .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   input[type=file].hidden-input{display:none}
 </style>
@@ -201,7 +207,7 @@ body{overflow:hidden !important}
       <div style="min-width:0;flex:1">
         <div class="doc-title" id="docTitle">Document</div>
         <div class="doc-meta">
-          <span id="metaPages">— pages</span><span id="metaWords">— words</span><span id="metaDuration">— listening time</span>
+          <span id="metaPages">— pages</span><span id="metaWords">— words</span>
         </div>
       </div>
       <div class="doc-actions">
@@ -310,7 +316,7 @@ body{overflow:hidden !important}
       loadTrack=document.getElementById('loadTrack'), loadFill=document.getElementById('loadFill'),
       errorBox=document.getElementById('errorBox'), docHead=document.getElementById('docHead'), nowMarquee=document.getElementById('nowMarquee'),
       docTitle=document.getElementById('docTitle'), metaPages=document.getElementById('metaPages'),
-      metaWords=document.getElementById('metaWords'), metaDuration=document.getElementById('metaDuration'),
+      metaWords=document.getElementById('metaWords'),
       player=document.getElementById('player'), liveDot=document.getElementById('liveDot'),
       nowPlayingLabel=document.getElementById('nowPlayingLabel'), pageLabel=document.getElementById('pageLabel'),
       seekEl=document.getElementById('seek'), seekFill=document.getElementById('seekFill'), seekThumb=document.getElementById('seekThumb'),
@@ -322,6 +328,7 @@ body{overflow:hidden !important}
       transcriptCard=document.getElementById('transcriptCard'), transcriptEl=document.getElementById('transcript'),
       transcriptSub=document.getElementById('transcriptSub'), newFileBtn=document.getElementById('newFileBtn'),
       copyTextBtn=document.getElementById('copyTextBtn'), tickerTrack=document.getElementById('tickerTrack');
+  var introEl = document.querySelector('.intro');
   var noTextModal=document.getElementById('noTextModal'), noTextOk=document.getElementById('noTextOk');
   function showNoTextModal(){ noTextModal.classList.add('show'); }
   function hideNoTextModal(){ noTextModal.classList.remove('show'); }
@@ -423,7 +430,7 @@ body{overflow:hidden !important}
       renderDoc();
       setLoading(false);
       // Scroll player into view on small screens
-      setTimeout(function(){ nowMarquee.scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+      transitionToPlayer();
     }catch(err){
       console.error(err);
       setLoading(false);
@@ -476,7 +483,6 @@ body{overflow:hidden !important}
     docTitle.textContent = doc.name;
     metaPages.textContent = doc.numPages + (doc.numPages===1 ? " page" : " pages");
     metaWords.textContent = doc.totalWords.toLocaleString() + " words";
-    metaDuration.textContent = "≈ " + fmt(doc.totalWords / wps(rate)) + " at " + rate + "×";
     docHead.classList.add('show');
     nowMarquee.classList.add('show');
     player.classList.add('show');
@@ -514,6 +520,19 @@ body{overflow:hidden !important}
     });
     currentWord = 0; currentChunkIdx = 0; isPlaying=false; isPaused=false;
     updatePlayUI(); updateProgressUI(); highlightChunk(0, false);
+  }
+
+  function transitionToPlayer(){
+    var wrapEl = document.querySelector('.wrap');
+    introEl.classList.add('leaving');
+    dropzone.classList.add('leaving');
+    setTimeout(function(){
+      document.body.classList.add('doc-open');
+      if (wrapEl) wrapEl.scrollTop = 0;
+      [nowMarquee, docHead, player, transcriptCard].forEach(function(el){
+        el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in');
+      });
+    }, 290);
   }
 
   // ---------- Playback engine ----------
@@ -783,7 +802,6 @@ body{overflow:hidden !important}
     timeElapsed.textContent = fmt(el);
     timeTotal.textContent = fmt(total);
     timeRemaining.textContent = "−"+fmt(Math.max(0,total-el))+" remaining";
-    metaDuration.textContent = "≈ " + fmt(total) + " at " + rate + "×";
     renderTicker();
     var idx = chunkIndexForWord(Math.min(currentWord, doc.totalWords-1));
     if (idx !== currentChunkIdx && isPlaying){ /* boundary-driven highlight handled in speak */ }
