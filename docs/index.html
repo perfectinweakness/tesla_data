@@ -694,6 +694,7 @@ self.onmessage = async function(e){
       .then(publish);
   }
   function startPackLoad(){
+    if (kDevice !== 'webgpu'){ kLoadState = 'error'; onPackLoadError('GPU acceleration is not available.'); return; }
     try { ensureWorker(); }
     catch(e){ kLoadState = 'error'; onPackLoadError('Voice pack is not supported in this browser.'); return; }
     kLoadState = 'loading';
@@ -741,14 +742,6 @@ self.onmessage = async function(e){
     if (m.type === 'progress'){ onPackProgress(m); }
     else if (m.type === 'loaded'){ onPackLoaded(); }
     else if (m.type === 'load-error'){
-      if (kDevice === 'webgpu' && !kWasmRetry){
-        kWasmRetry = true;
-        kDevice = 'wasm'; kDtype = 'q8';
-        if (kWorker){ try{ kWorker.terminate(); }catch(e){} kWorker = null; }
-        kLoadState = 'idle';
-        startPackLoad();
-        return;
-      }
       kLoadState = 'error'; onPackLoadError('The voice pack download failed.');
     }
     else if (m.type === 'audio'){
@@ -1408,7 +1401,7 @@ self.onmessage = async function(e){
   // if the Kokoro model file is in the browser cache, we're good; if not, prompt.
   function checkPackInCache(){
     if (!('caches' in window)) return Promise.resolve(false);
-    var want = (kDevice === 'webgpu') ? 'fp16' : 'quantized';
+    var want = 'fp16';
     return caches.keys().then(function(names){
       return Promise.all(names.map(function(n){ return caches.open(n).then(function(c){ return c.keys(); }); }));
     }).then(function(all){
@@ -1422,18 +1415,21 @@ self.onmessage = async function(e){
     if (savedVoice && KOKORO_VOICES[savedVoice]) kokoroVoice = savedVoice;
     kCapsPromise = kDetectCaps();
     syncVoiceChips();
-    kCapsPromise.then(function(){ return checkPackInCache(); }).then(function(present){
-      if (present){
-        lsSet('pdfReader.voicePack', 'ready');
-        showVoiceField();
-        if (lsGet('pdfReader.engine') === 'kokoro') engine = 'kokoro';
-        syncVoiceChips();
-        return;
-      }
-      var declined = lsGet('pdfReader.voicePack') === 'declined';
-      if (lsGet('pdfReader.voicePack') === 'ready') lsSet('pdfReader.voicePack', 'missing');
-      if (declined){ vpMain.hidden = true; vpSlim.hidden = false; }
-      setTimeout(function(){ voicePack.classList.add('show'); }, 450);
+    kCapsPromise.then(function(){
+      if (kDevice !== 'webgpu'){ engine = 'device'; return; }
+      return checkPackInCache().then(function(present){
+        if (present){
+          lsSet('pdfReader.voicePack', 'ready');
+          showVoiceField();
+          if (lsGet('pdfReader.engine') === 'kokoro') engine = 'kokoro';
+          syncVoiceChips();
+          return;
+        }
+        var declined = lsGet('pdfReader.voicePack') === 'declined';
+        if (lsGet('pdfReader.voicePack') === 'ready') lsSet('pdfReader.voicePack', 'missing');
+        if (declined){ vpMain.hidden = true; vpSlim.hidden = false; }
+        setTimeout(function(){ voicePack.classList.add('show'); }, 450);
+      });
     });
   })();
 
