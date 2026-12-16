@@ -275,11 +275,6 @@ body{overflow:hidden !important}
 
   <!-- Transcript -->
   <section class="transcript-card" id="transcriptCard">
-    <div class="transcript-head">
-      <div><h2>Document text</h2><p id="transcriptSub">Tap a sentence to start listening from there.</p></div>
-      <span class="spacer"></span>
-      <button class="btn-ghost" id="copyTextBtn" type="button">Copy text</button>
-    </div>
     <div class="transcript" id="transcript"></div>
   </section>
 
@@ -326,8 +321,8 @@ body{overflow:hidden !important}
       stopBtn=document.getElementById('stopBtn'),
       speedGroup=document.getElementById('speedGroup'), followBtn=document.getElementById('followBtn'),
       transcriptCard=document.getElementById('transcriptCard'), transcriptEl=document.getElementById('transcript'),
-      transcriptSub=document.getElementById('transcriptSub'), newFileBtn=document.getElementById('newFileBtn'),
-      copyTextBtn=document.getElementById('copyTextBtn'), tickerTrack=document.getElementById('tickerTrack');
+      newFileBtn=document.getElementById('newFileBtn'),
+      tickerTrack=document.getElementById('tickerTrack');
   var introEl = document.querySelector('.intro');
   var noTextModal=document.getElementById('noTextModal'), noTextOk=document.getElementById('noTextOk');
   function showNoTextModal(){ noTextModal.classList.add('show'); }
@@ -488,7 +483,6 @@ body{overflow:hidden !important}
     nowMarquee.classList.add('show');
     player.classList.add('show');
     transcriptCard.classList.add('show');
-    transcriptSub.textContent = chunks.length.toLocaleString() + " sentences · tap any sentence to jump there";
     // Render transcript
     transcriptEl.innerHTML = "";
     wordEls = []; lastPaintA = -1; lastPaintB = -1;
@@ -871,13 +865,6 @@ body{overflow:hidden !important}
   seekEl.addEventListener('keydown', function(e){
     if (e.key==='ArrowRight'){ e.preventDefault(); skipSeconds(15); }
     if (e.key==='ArrowLeft'){ e.preventDefault(); skipSeconds(-15); }
-  });
-
-  copyTextBtn.addEventListener('click', async function(){
-    if (!doc) return;
-    try{ await navigator.clipboard.writeText(doc.fullText); copyTextBtn.textContent="Copied ✓"; }
-    catch(e){ copyTextBtn.textContent="Copy failed"; }
-    setTimeout(function(){ copyTextBtn.textContent="Copy text"; }, 1600);
   });
 
   // Keyboard shortcuts (ignore when typing in a field)
