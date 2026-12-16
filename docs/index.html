@@ -712,7 +712,7 @@ self.onmessage = async function(e){
       if (kPendingPlay && kPendingPlay.key === p2.key){ kPendingPlay = null; fallbackToDevice('Voice generation failed.'); }
     }
   }
-  var K_SEG_CHARS = 160; // short generation segments \u2014 first audio starts in seconds
+  var K_SEG_CHARS = 220; // ~15 seconds of speech per generation segment
   function kSegmentFor(idx, fromWord){
     var ch = chunks[idx];
     var local = Math.max(0, fromWord - ch.startWord);
@@ -785,9 +785,16 @@ self.onmessage = async function(e){
     }
     nowPlayingLabel.textContent = 'NOW READING';
     var req = kRequestSegment(idx, wordIdx);
-    if (req) kRequestSegment(idx, req.seg.startWord + req.seg.words);
-    if (idx + 1 < chunks.length) kRequestSegment(idx + 1, chunks[idx + 1].startWord);
-    if (idx + 2 < chunks.length) kRequestSegment(idx + 2, chunks[idx + 2].startWord);
+    if (req){
+      var pIdx = idx, pWord = req.seg.startWord + req.seg.words;
+      for (var pi = 0; pi < 3; pi++){
+        if (pIdx >= chunks.length) break;
+        if (pWord >= chunks[pIdx].startWord + chunks[pIdx].wordCount){ pIdx++; if (pIdx >= chunks.length) break; pWord = chunks[pIdx].startWord; }
+        var pr = kRequestSegment(pIdx, pWord);
+        if (!pr) break;
+        pWord = pr.seg.startWord + pr.seg.words;
+      }
+    }
     var entry = req ? req.entry : null;
     if (entry && entry.state === 'ready'){ kPlayKey(req.key); startKTick(); }
     else if (entry && entry.state === 'error'){ fallbackToDevice('Voice generation failed.'); }
@@ -1272,19 +1279,35 @@ self.onmessage = async function(e){
 
   window.addEventListener('beforeunload', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); });
 
-  // Voice pack / engine restore
+  // Voice pack / engine restore \u2014 verified against the actual cache, not just a flag:
+  // if the Kokoro model file is in the browser cache, we're good; if not, prompt.
+  function checkPackInCache(){
+    if (!('caches' in window)) return Promise.resolve(false);
+    return caches.keys().then(function(names){
+      return Promise.all(names.map(function(n){ return caches.open(n).then(function(c){ return c.keys(); }); }));
+    }).then(function(all){
+      var found = false;
+      all.forEach(function(reqs){ reqs.forEach(function(r){ if (r.url.indexOf('Kokoro-82M') !== -1 && r.url.indexOf('.onnx') !== -1) found = true; }); });
+      return found;
+    }).catch(function(){ return false; });
+  }
   (function(){
     var savedVoice = lsGet('pdfReader.voice');
     if (savedVoice && KOKORO_VOICES[savedVoice]) kokoroVoice = savedVoice;
-    var vp = lsGet('pdfReader.voicePack');
-    if (vp === 'ready'){
-      showVoiceField();
-      if (lsGet('pdfReader.engine') === 'kokoro') engine = 'kokoro';
-    } else {
-      if (vp === 'declined'){ vpMain.hidden = true; vpSlim.hidden = false; }
-      setTimeout(function(){ voicePack.classList.add('show'); }, 450);
-    }
     syncVoiceChips();
+    checkPackInCache().then(function(present){
+      if (present){
+        lsSet('pdfReader.voicePack', 'ready');
+        showVoiceField();
+        if (lsGet('pdfReader.engine') === 'kokoro') engine = 'kokoro';
+        syncVoiceChips();
+        return;
+      }
+      var declined = lsGet('pdfReader.voicePack') === 'declined';
+      if (lsGet('pdfReader.voicePack') === 'ready') lsSet('pdfReader.voicePack', 'missing');
+      if (declined){ vpMain.hidden = true; vpSlim.hidden = false; }
+      setTimeout(function(){ voicePack.classList.add('show'); }, 450);
+    });
   })();
 
   if (!('speechSynthesis' in window)){
