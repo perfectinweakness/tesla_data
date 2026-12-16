@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 16, 2026, 11:56 AM PT",
-  "asOfShort": "DEC 16, 11:56 AM PT",
+  "asOf": "Dec 16, 2026, 12:47 PM PT",
+  "asOfShort": "DEC 16, 12:47 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,13 +9,13 @@
       "usable": 71,
       "range": 216,
       "limit": 88,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.3.2",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
-      "tempIn": 73,
-      "tempOut": 75,
+      "tempIn": 32,
+      "tempOut": 81,
       "tires": [
         "52.9",
         "51.5",
@@ -24,7 +24,7 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 88%"
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-16 11:56:10"
+      "carDataAt": "2026-12-16 12:47:31"
     },
     "my": {
       "name": "Why not?",
