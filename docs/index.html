@@ -275,9 +275,9 @@ body{overflow:hidden !important}
   </section>
 
   <div class="how" id="howGrid">
-    <div class="how-card"><b>1 — Add a PDF</b><p id="howAddText">Drag a file in or tap Choose. Text is extracted page by page on your device — nothing is uploaded.</p></div>
-    <div class="how-card"><b>2 — Press play</b><p>Press play and follow the moving highlight at the bottom of the player — it tracks the word being read. Tap any sentence in the text to jump straight to it.</p></div>
-    <div class="how-card"><b>3 — Control the pace</b><p>Pause, switch between 0.75×–1.5×, or skip ±15 seconds. Tap any sentence to jump straight to it.</p></div>
+    <div class="how-card"><b>1 — Add a PDF</b></div>
+    <div class="how-card"><b>2 — Press play</b></div>
+    <div class="how-card"><b>3 — Control the pace</b></div>
   </div>
 
   <p class="foot">Tip: the reader uses your device&rsquo;s built-in voice. If playback stops on long documents, press play again — some browsers pause long speech automatically.</p>
@@ -326,8 +326,6 @@ body{overflow:hidden !important}
   if (mobileUI) {
     var dzTitleEl = document.getElementById('dzTitle');
     if (dzTitleEl) dzTitleEl.textContent = "Tap to browse for a PDF";
-    var howAddEl = document.getElementById('howAddText');
-    if (howAddEl) howAddEl.textContent = "Tap Choose and pick a file. Text is extracted page by page on your device \u2014 nothing is uploaded.";
   }
 
   // State
