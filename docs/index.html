@@ -703,7 +703,7 @@ self.onmessage = async function(e){
       entry.duration = m.duration;
       if (kPendingPlay && kPendingPlay.key === pend.key){
         var pp = kPendingPlay; kPendingPlay = null;
-        if (pp.seq === kSeq && isPlaying) kPlayKey(pend.key);
+        if (pp.seq === kSeq && isPlaying && !isPaused) kPlayKey(pend.key);
       }
     }
     else if (m.type === 'gen-error'){
@@ -712,21 +712,33 @@ self.onmessage = async function(e){
       if (kPendingPlay && kPendingPlay.key === p2.key){ kPendingPlay = null; fallbackToDevice('Voice generation failed.'); }
     }
   }
-  function kRequestChunk(idx, offset){
-    if (idx < 0 || idx >= chunks.length) return null;
-    var key = idx + ':' + offset;
-    if (kCache[key]) return key;
+  var K_SEG_CHARS = 160; // short generation segments \u2014 first audio starts in seconds
+  function kSegmentFor(idx, fromWord){
     var ch = chunks[idx];
-    var text = offset > 0 ? ch.words.slice(offset).join(' ') : ch.text;
-    kCache[key] = { state: 'loading', url: null, duration: 0, startWord: ch.startWord + offset, words: ch.wordCount - offset };
+    var local = Math.max(0, fromWord - ch.startWord);
+    var n = 0, chars = 0;
+    while (local + n < ch.words.length){
+      var len = ch.words[local + n].length + 1;
+      if (n > 0 && chars + len > K_SEG_CHARS) break;
+      chars += len; n++;
+    }
+    if (n === 0) n = 1;
+    return { startWord: ch.startWord + local, words: n, text: ch.words.slice(local, local + n).join(' ') };
+  }
+  function kRequestSegment(idx, fromWord){
+    if (idx < 0 || idx >= chunks.length) return null;
+    var seg = kSegmentFor(idx, fromWord);
+    var key = idx + ':' + seg.startWord;
+    if (kCache[key]) return { key: key, seg: seg, entry: kCache[key] };
+    kCache[key] = { state: 'loading', url: null, duration: 0, startWord: seg.startWord, words: seg.words };
     var id = ++kReqId;
     kPending[id] = { key: key };
-    kWorker.postMessage({ type: 'generate', id: id, text: text, voice: kokoroVoice });
-    return key;
+    kWorker.postMessage({ type: 'generate', id: id, text: seg.text, voice: kokoroVoice });
+    return { key: key, seg: seg, entry: kCache[key] };
   }
   function kPlayKey(key){
     var entry = kCache[key]; if (!entry || entry.state !== 'ready') return;
-    kUtter = { startWord: entry.startWord, words: entry.words, duration: entry.duration, key: key };
+    kUtter = { startWord: entry.startWord, words: entry.words, duration: entry.duration, key: key, endWord: entry.startWord + entry.words };
     kAudio.src = entry.url;
     kAudio.playbackRate = rate;
     var pr = kAudio.play();
@@ -772,13 +784,14 @@ self.onmessage = async function(e){
       return;
     }
     nowPlayingLabel.textContent = 'NOW READING';
-    var key = kRequestChunk(idx, offset);
-    kRequestChunk(idx + 1, 0);
-    kRequestChunk(idx + 2, 0);
-    var entry = kCache[key];
-    if (entry && entry.state === 'ready'){ kPlayKey(key); startKTick(); }
+    var req = kRequestSegment(idx, wordIdx);
+    if (req) kRequestSegment(idx, req.seg.startWord + req.seg.words);
+    if (idx + 1 < chunks.length) kRequestSegment(idx + 1, chunks[idx + 1].startWord);
+    if (idx + 2 < chunks.length) kRequestSegment(idx + 2, chunks[idx + 2].startWord);
+    var entry = req ? req.entry : null;
+    if (entry && entry.state === 'ready'){ kPlayKey(req.key); startKTick(); }
     else if (entry && entry.state === 'error'){ fallbackToDevice('Voice generation failed.'); }
-    else { kPendingPlay = { key: key, seq: seq }; nowPlayingLabel.textContent = 'GENERATING\u2026'; startKTick(); }
+    else { kPendingPlay = { key: req.key, seq: seq }; nowPlayingLabel.textContent = 'GENERATING\u2026'; startKTick(); }
   }
   function updateMediaSession(){
     if (!('mediaSession' in navigator)) return;
@@ -1205,6 +1218,10 @@ self.onmessage = async function(e){
   kAudio.addEventListener('ended', function(){
     if (engine !== 'kokoro' || !isPlaying) return;
     stopTick();
+    if (doc && kUtter){
+      var chNow = chunks[currentChunkIdx];
+      if (chNow && kUtter.endWord < chNow.startWord + chNow.wordCount){ kSpeakFromWord(kUtter.endWord); return; }
+    }
     var next = currentChunkIdx + 1;
     if (!doc || next >= chunks.length){
       if (doc) currentWord = doc.totalWords;
