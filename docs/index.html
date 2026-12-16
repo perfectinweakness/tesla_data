@@ -67,6 +67,17 @@
   .errorbox{display:none;margin-top:14px;border:1px solid #fecaca;background:#fef2f2;color:#7f1d1d;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
   @media (prefers-color-scheme: dark){.errorbox{background:#2a1215;border-color:#5b2126;color:#fca5a5}}
   .errorbox.show{display:block}
+  .voicepack{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .voicepack.show{display:block}
+  body.doc-open .voicepack{display:none}
+  .vp-title{font-weight:600;font-size:15px}
+  .vp-text{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .vp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .voicepack .dz-btn{margin-top:0}
+  .vp-status{font-size:12.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-top:10px;min-height:16px}
+  #vpSlim{display:flex;align-items:center;gap:10px}
+  #vpSlim[hidden]{display:none}
+  .vp-slim-text{font-size:13.5px;color:var(--muted)}
   .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(10,12,14,.55);z-index:60;place-items:center;padding:20px}
   .modal-backdrop.show{display:grid}
   .modal{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -177,6 +188,7 @@ body{overflow:hidden !important}
 .wrap>*{flex-shrink:0}
 .intro{margin-top:auto}
 .dropzone{margin-bottom:auto}
+.voicepack{margin-bottom:auto}
 .transcript-card{margin-bottom:auto}
 </style>
 </head>
@@ -190,6 +202,24 @@ body{overflow:hidden !important}
   <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF file">
     <button class="dz-btn" id="browseBtn" type="button">Select a text-based PDF to begin</button>
     <input class="hidden-input" type="file" id="fileInput" accept="application/pdf,.pdf" />
+  </div>
+
+  <div class="voicepack" id="voicePack">
+    <div id="vpMain">
+      <div class="vp-title">Voice pack</div>
+      <p class="vp-text">Four natural voices that run on your device — they work offline and keep playing with the screen off. One-time download, about 92 MB. Or skip it and use your device&rsquo;s built-in voice.</p>
+      <div class="vp-actions">
+        <button class="dz-btn" id="vpDownload" type="button">Download voice pack</button>
+        <button class="btn-ghost" id="vpSkip" type="button">Use built-in voice</button>
+      </div>
+      <div class="progress-track" id="vpTrack"><div class="progress-fill" id="vpFill"></div></div>
+      <div class="vp-status" id="vpStatus"></div>
+    </div>
+    <div id="vpSlim" hidden>
+      <span class="vp-slim-text">Voice pack not downloaded</span>
+      <span style="flex:1"></span>
+      <button class="btn-ghost" id="vpDownload2" type="button">Download</button>
+    </div>
   </div>
 
   <div class="statusbar" id="statusBar" aria-live="polite">
@@ -262,6 +292,16 @@ body{overflow:hidden !important}
           <button class="speed-btn" data-rate="1.5" type="button">1.5×</button>
         </div>
       </div>
+      <div class="field" id="voiceField" hidden>
+        <label>Voice</label>
+        <div class="speeds" id="voiceGroup" role="group" aria-label="Voice">
+          <button class="speed-btn voice-btn" data-voice="af_heart" type="button">US Female</button>
+          <button class="speed-btn voice-btn" data-voice="am_michael" type="button">US Male</button>
+          <button class="speed-btn voice-btn" data-voice="bf_emma" type="button">UK Female</button>
+          <button class="speed-btn voice-btn" data-voice="bm_george" type="button">UK Male</button>
+          <button class="speed-btn voice-btn" data-voice="device" type="button">Device</button>
+        </div>
+      </div>
       <div class="field">
         <label>Reading</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -271,6 +311,7 @@ body{overflow:hidden !important}
       </div>
       <p class="hint">Shortcuts: <kbd>Space</kbd> play / pause &nbsp;·&nbsp; <kbd>←</kbd> back 15s &nbsp;·&nbsp; <kbd>→</kbd> forward 15s &nbsp;·&nbsp; Tap any sentence below to jump there. Skipping is estimated from reading speed — about 38 words ≈ 15 seconds at 1.0×.</p>
     </div>
+    <audio id="kAudio" preload="auto" style="display:none"></audio>
   </section>
 
   <!-- Transcript -->
@@ -288,6 +329,44 @@ body{overflow:hidden !important}
 
 </div>
 
+
+<script type="text/js-worker" id="kokoroWorkerSrc">
+import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
+let tts = null;
+function encodeWav(samples, sampleRate){
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  function ws(off, s){ for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+  ws(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE');
+  ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ws(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  let off = 44;
+  for (let i = 0; i < samples.length; i++, off += 2){
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return buffer;
+}
+self.onmessage = async function(e){
+  const m = e.data;
+  if (m.type === 'load'){
+    try {
+      tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+        dtype: 'q8', device: 'wasm',
+        progress_callback: function(p){ self.postMessage({ type: 'progress', status: p.status, file: p.file, loaded: p.loaded || 0, total: p.total || 0 }); }
+      });
+      self.postMessage({ type: 'loaded' });
+    } catch(err){ self.postMessage({ type: 'load-error', message: String((err && err.message) || err) }); }
+  } else if (m.type === 'generate'){
+    try {
+      const out = await tts.generate(m.text, { voice: m.voice });
+      const buf = encodeWav(out.audio, out.sampling_rate);
+      self.postMessage({ type: 'audio', id: m.id, buffer: buf, duration: out.audio.length / out.sampling_rate }, [buf]);
+    } catch(err){ self.postMessage({ type: 'gen-error', id: m.id, message: String((err && err.message) || err) }); }
+  }
+};
+</script>
 <script>
 (function(){
   "use strict";
@@ -329,6 +408,13 @@ body{overflow:hidden !important}
   function hideNoTextModal(){ noTextModal.classList.remove('show'); }
   noTextOk.addEventListener('click', hideNoTextModal);
   noTextModal.addEventListener('click', function(e){ if (e.target===noTextModal) hideNoTextModal(); });
+  var kAudio = document.getElementById('kAudio');
+  var voicePack = document.getElementById('voicePack'), vpMain = document.getElementById('vpMain'),
+      vpSlim = document.getElementById('vpSlim'), vpDownload = document.getElementById('vpDownload'),
+      vpSkip = document.getElementById('vpSkip'), vpDownload2 = document.getElementById('vpDownload2'),
+      vpTrack = document.getElementById('vpTrack'), vpFill = document.getElementById('vpFill'),
+      vpStatus = document.getElementById('vpStatus');
+  var voiceField = document.getElementById('voiceField'), voiceGroup = document.getElementById('voiceGroup');
 
   // State
   var doc = null; // {name, numPages, totalWords, chunks:[], pages:[] , fullText}
@@ -484,6 +570,7 @@ body{overflow:hidden !important}
     transcriptCard.classList.add('show');
     // Render transcript (single innerHTML build \u2014 far less main-thread jank)
     wordEls = []; wordCharStart = []; lastPaintA = -1; lastPaintB = -1;
+    clearKCache();
     var gChar = 0;
     var lastPage = 0, paraOpen = false;
     var html = "";
@@ -506,7 +593,7 @@ body{overflow:hidden !important}
     transcriptEl.innerHTML = html;
     wordEls = Array.prototype.slice.call(transcriptEl.querySelectorAll('.w'));
     currentWord = 0; currentChunkIdx = 0; isPlaying=false; isPaused=false;
-    updatePlayUI(); updateProgressUI(); highlightChunk(0, false);
+    updateMediaSession(); updatePlayUI(); updateProgressUI(); highlightChunk(0, false);
   }
 
   function transitionToPlayer(){
@@ -525,6 +612,185 @@ body{overflow:hidden !important}
     }, 360);
   }
 
+  // ---------- Kokoro on-device voices ----------
+  var KOKORO_VOICES = { af_heart: 1, am_michael: 1, bf_emma: 1, bm_george: 1 };
+  var engine = 'device';
+  var kokoroVoice = 'af_heart';
+  var kWorker = null, kLoadState = 'idle', kSeq = 0, kReqId = 0;
+  var kCache = {}, kPending = {}, kWaitPlay = null, kPendingPlay = null, kUtter = null;
+  var kProgressFiles = {};
+
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function showVoiceField(){ voiceField.hidden = false; }
+  function syncVoiceChips(){
+    voiceGroup.querySelectorAll('.voice-btn').forEach(function(b){
+      var v = b.dataset.voice;
+      b.classList.toggle('active', (v === 'device' && engine === 'device') || (v === kokoroVoice && engine === 'kokoro'));
+    });
+  }
+  function setEngine(en){
+    engine = en;
+    lsSet('pdfReader.engine', en);
+    if (en === 'device'){ kSeq++; kWaitPlay = null; kPendingPlay = null; if (kAudio){ try{ kAudio.pause(); }catch(e){} } }
+    else { utteranceSeq++; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+    syncVoiceChips();
+  }
+  function clearKCache(){
+    Object.keys(kCache).forEach(function(k){ if (kCache[k].url) URL.revokeObjectURL(kCache[k].url); });
+    kCache = {}; kPending = {}; kPendingPlay = null;
+  }
+  function ensureWorker(){
+    if (kWorker) return;
+    var src = document.getElementById('kokoroWorkerSrc').textContent;
+    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    kWorker = new Worker(url, { type: 'module' });
+    kWorker.onmessage = onKMessage;
+    kWorker.onerror = function(){
+      if (kLoadState === 'loading'){ kLoadState = 'error'; onPackLoadError('The voice pack could not be loaded.'); }
+    };
+  }
+  function startPackLoad(){
+    try { ensureWorker(); }
+    catch(e){ kLoadState = 'error'; onPackLoadError('Voice pack is not supported in this browser.'); return; }
+    kLoadState = 'loading';
+    kProgressFiles = {};
+    kWorker.postMessage({ type: 'load' });
+  }
+  function onPackProgress(m){
+    if (m.file && m.total) kProgressFiles[m.file] = { loaded: m.loaded, total: m.total };
+    var L = 0, T = 0;
+    Object.keys(kProgressFiles).forEach(function(f){ L += kProgressFiles[f].loaded; T += kProgressFiles[f].total; });
+    var pct = T > 0 ? Math.round(L / T * 100) : 0;
+    vpFill.style.width = pct + '%';
+    vpStatus.textContent = 'Downloading voice pack\u2026 ' + pct + '%';
+    if (kWaitPlay) nowPlayingLabel.textContent = 'DOWNLOADING VOICE PACK\u2026 ' + pct + '%';
+  }
+  function onPackLoaded(){
+    kLoadState = 'ready';
+    lsSet('pdfReader.voicePack', 'ready');
+    voicePack.classList.remove('show');
+    showVoiceField();
+    if (engine !== 'kokoro'){ engine = 'kokoro'; lsSet('pdfReader.engine', 'kokoro'); }
+    syncVoiceChips();
+    if (kWaitPlay){
+      var w = kWaitPlay; kWaitPlay = null;
+      if (w.seq === kSeq && isPlaying && !isPaused) kSpeakFromWord(w.word);
+    }
+  }
+  function onPackLoadError(msg){
+    vpStatus.textContent = msg + ' You can keep using the built-in voice.';
+    vpDownload.disabled = false; vpSkip.disabled = false;
+    if (kWaitPlay){ kWaitPlay = null; fallbackToDevice('The voice pack could not be loaded.'); }
+  }
+  function fallbackToDevice(msg){
+    var wasPlaying = isPlaying && !isPaused;
+    setEngine('device');
+    showError(msg + ' Switched to the built-in voice.');
+    if (doc && wasPlaying) speakFromWord(currentWord);
+  }
+  function onKMessage(e){
+    var m = e.data;
+    if (m.type === 'progress'){ onPackProgress(m); }
+    else if (m.type === 'loaded'){ onPackLoaded(); }
+    else if (m.type === 'load-error'){ kLoadState = 'error'; onPackLoadError('The voice pack download failed.'); }
+    else if (m.type === 'audio'){
+      var pend = kPending[m.id]; if (!pend) return; delete kPending[m.id];
+      var entry = kCache[pend.key]; if (!entry) return;
+      entry.state = 'ready';
+      entry.url = URL.createObjectURL(new Blob([m.buffer], { type: 'audio/wav' }));
+      entry.duration = m.duration;
+      if (kPendingPlay && kPendingPlay.key === pend.key){
+        var pp = kPendingPlay; kPendingPlay = null;
+        if (pp.seq === kSeq && isPlaying) kPlayKey(pend.key);
+      }
+    }
+    else if (m.type === 'gen-error'){
+      var p2 = kPending[m.id]; if (!p2) return; delete kPending[m.id];
+      var e2 = kCache[p2.key]; if (e2) e2.state = 'error';
+      if (kPendingPlay && kPendingPlay.key === p2.key){ kPendingPlay = null; fallbackToDevice('Voice generation failed.'); }
+    }
+  }
+  function kRequestChunk(idx, offset){
+    if (idx < 0 || idx >= chunks.length) return null;
+    var key = idx + ':' + offset;
+    if (kCache[key]) return key;
+    var ch = chunks[idx];
+    var text = offset > 0 ? ch.words.slice(offset).join(' ') : ch.text;
+    kCache[key] = { state: 'loading', url: null, duration: 0, startWord: ch.startWord + offset, words: ch.wordCount - offset };
+    var id = ++kReqId;
+    kPending[id] = { key: key };
+    kWorker.postMessage({ type: 'generate', id: id, text: text, voice: kokoroVoice });
+    return key;
+  }
+  function kPlayKey(key){
+    var entry = kCache[key]; if (!entry || entry.state !== 'ready') return;
+    kUtter = { startWord: entry.startWord, words: entry.words, duration: entry.duration, key: key };
+    kAudio.src = entry.url;
+    kAudio.playbackRate = rate;
+    var pr = kAudio.play();
+    if (pr && pr.catch) pr.catch(function(){});
+    nowPlayingLabel.textContent = 'NOW READING';
+  }
+  function startKTick(){
+    stopTick();
+    if (!tickerRAF) tickerRAF = requestAnimationFrame(tickerLoop);
+    tickTimer = setInterval(function(){
+      if (engine !== 'kokoro' || !kUtter || !kAudio || !kAudio.duration) return;
+      var pos = kUtter.startWord + (kAudio.currentTime / kAudio.duration) * kUtter.words;
+      if (pos > playheadFloat) playheadFloat = pos;
+      var cw = Math.floor(pos);
+      if (cw > currentWord && cw < chunkStartWord + activeSpokenWords) currentWord = cw;
+      floatBase = pos; floatBaseAt = Date.now();
+      floatVel = (kUtter.words / kAudio.duration) * rate;
+      updateProgressUI();
+    }, 120);
+  }
+  function kSpeakFromWord(wordIdx){
+    if (!doc || !chunks.length) return;
+    utteranceSeq++;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    wordIdx = Math.max(0, Math.min(wordIdx, doc.totalWords - 1));
+    var idx = chunkIndexForWord(wordIdx);
+    var ch = chunks[idx];
+    var offset = Math.max(0, wordIdx - ch.startWord);
+    currentChunkIdx = idx;
+    currentWord = wordIdx;
+    chunkStartWord = wordIdx;
+    activeSpokenWords = ch.wordCount - offset;
+    playheadFloat = wordIdx; floatBase = wordIdx; floatBaseAt = Date.now(); floatVel = 0;
+    var seq = ++kSeq;
+    if (kAudio){ try{ kAudio.pause(); }catch(e){} }
+    isPlaying = true; isPaused = false;
+    updatePlayUI(); highlightChunk(idx, true);
+    liveDot.classList.add('on');
+    if (kLoadState !== 'ready'){
+      nowPlayingLabel.textContent = 'LOADING VOICE PACK\u2026';
+      kWaitPlay = { word: wordIdx, seq: seq };
+      if (kLoadState === 'idle' || kLoadState === 'error') startPackLoad();
+      return;
+    }
+    nowPlayingLabel.textContent = 'NOW READING';
+    var key = kRequestChunk(idx, offset);
+    kRequestChunk(idx + 1, 0);
+    kRequestChunk(idx + 2, 0);
+    var entry = kCache[key];
+    if (entry && entry.state === 'ready'){ kPlayKey(key); startKTick(); }
+    else if (entry && entry.state === 'error'){ fallbackToDevice('Voice generation failed.'); }
+    else { kPendingPlay = { key: key, seq: seq }; nowPlayingLabel.textContent = 'GENERATING\u2026'; startKTick(); }
+  }
+  function updateMediaSession(){
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: doc ? doc.name : 'PDF Audio Reader', artist: 'PDF Audio Reader' });
+      navigator.mediaSession.setActionHandler('play', function(){ play(); });
+      navigator.mediaSession.setActionHandler('pause', function(){ pause(); });
+      navigator.mediaSession.setActionHandler('seekbackward', function(){ skipSeconds(-15); });
+      navigator.mediaSession.setActionHandler('seekforward', function(){ skipSeconds(15); });
+      navigator.mediaSession.setActionHandler('stop', function(){ stopPlayback(true); });
+    } catch(e){}
+  }
+
   // ---------- Playback engine ----------
   function chunkIndexForWord(w){
     if (!chunks.length) return 0;
@@ -539,6 +805,9 @@ body{overflow:hidden !important}
 
   function speakFromWord(wordIdx){
     if (!doc || !chunks.length) return;
+    if (engine === 'kokoro'){ kSpeakFromWord(wordIdx); return; }
+    kSeq++;
+    if (kAudio){ try{ kAudio.pause(); }catch(e){} }
     wordIdx = Math.max(0, Math.min(wordIdx, doc.totalWords-1));
     var idx = chunkIndexForWord(wordIdx);
     var ch = chunks[idx];
@@ -645,6 +914,18 @@ body{overflow:hidden !important}
 
   function play(){
     if (!doc) return;
+    if (engine === 'kokoro'){
+      if (isPaused && kUtter && kAudio.src){
+        var pr = kAudio.play(); if (pr && pr.catch) pr.catch(function(){});
+        isPaused = false; isPlaying = true;
+        updatePlayUI(); startKTick();
+        nowPlayingLabel.textContent = "NOW READING"; liveDot.classList.add('on');
+        return;
+      }
+      if (currentWord >= doc.totalWords) currentWord = 0;
+      kSpeakFromWord(currentWord);
+      return;
+    }
     if (!('speechSynthesis' in window)) return;
     if (isPaused && speechSynthesis.paused){
       speechSynthesis.resume();
@@ -658,6 +939,13 @@ body{overflow:hidden !important}
     speakFromWord(currentWord);
   }
   function pause(){
+    if (engine === 'kokoro'){
+      if (kAudio && !kAudio.paused){ try{ kAudio.pause(); }catch(e){} }
+      isPaused = true; isPlaying = true;
+      updatePlayUI(); stopTick();
+      nowPlayingLabel.textContent = "PAUSED"; liveDot.classList.remove('on');
+      return;
+    }
     if (!('speechSynthesis' in window)) return;
     if (speechSynthesis.speaking && !speechSynthesis.paused){
       try{ speechSynthesis.pause(); }catch(e){}
@@ -676,6 +964,8 @@ body{overflow:hidden !important}
   }
   function stopPlayback(resetPosition){
     utteranceSeq++;
+    kSeq++; kWaitPlay = null; kPendingPlay = null;
+    if (kAudio){ try{ kAudio.pause(); }catch(e){} }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     isPlaying=false; isPaused=false; stopTick();
     if (resetPosition){ currentWord=0; currentChunkIdx=0; }
@@ -699,6 +989,7 @@ body{overflow:hidden !important}
     } else {
       utteranceSeq++;
       if ('speechSynthesis' in window) speechSynthesis.cancel();
+      kSeq++; if (kAudio){ try{ kAudio.pause(); }catch(e){} }
       isPlaying=false; isPaused=false;
       currentWord=w; currentChunkIdx=chunkIndexForWord(w);
       updatePlayUI(); updateProgressUI(); highlightChunk(currentChunkIdx,false);
@@ -708,6 +999,21 @@ body{overflow:hidden !important}
 
   function skipSeconds(deltaSec){
     if (!doc) return;
+    if (engine === 'kokoro'){
+      var dWords = Math.round(deltaSec * wps(rate));
+      var target = Math.max(0, Math.min(currentWord + dWords, doc.totalWords - 1));
+      if (isPlaying && !isPaused){ kSpeakFromWord(target); }
+      else if (isPaused){
+        kSeq++; if (kAudio){ try{ kAudio.pause(); }catch(e){} }
+        isPaused = false; isPlaying = false;
+        currentWord = target; currentChunkIdx = chunkIndexForWord(target);
+        playheadFloat = target; floatBase = target;
+        updatePlayUI(); updateProgressUI(); highlightChunk(currentChunkIdx, false);
+        nowPlayingLabel.textContent = "READY"; liveDot.classList.remove('on');
+      }
+      else seekToWord(target, false);
+      return;
+    }
     var deltaWords = Math.round(deltaSec * wps(rate));
     var target = Math.max(0, Math.min(currentWord + deltaWords, doc.totalWords-1));
     if (isPlaying && !isPaused){
@@ -791,6 +1097,7 @@ body{overflow:hidden !important}
     playIcon.style.display = showPause ? "none" : "";
     pauseIcon.style.display = showPause ? "" : "none";
     playBtn.setAttribute('aria-label', showPause ? "Pause" : "Play");
+    if ('mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = isPlaying ? (isPaused ? "paused" : "playing") : "none"; }catch(e){} }
   }
   function highlightChunk(idx, scroll){
     var prev = transcriptEl.querySelector('.chunk.active');
@@ -829,6 +1136,7 @@ body{overflow:hidden !important}
   // Controls wiring
   playBtn.addEventListener('click', function(){
     if (!doc) return;
+    if (engine === 'kokoro'){ if (isPlaying && !isPaused) pause(); else play(); return; }
     if (isPlaying && !isPaused) pause();
     else {
       // If pause-fallback was used, speechSynthesis.paused is false — just speak
@@ -846,6 +1154,7 @@ body{overflow:hidden !important}
     rate = parseFloat(btn.dataset.rate); rateFactor = 1;
     speedGroup.querySelectorAll('.speed-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
     updateProgressUI();
+    if (engine === 'kokoro'){ if (kAudio) kAudio.playbackRate = rate; return; }
     if (isPlaying && !isPaused) restartFromWord(currentWord);
     else if (isPaused){ utteranceSeq++; speechSynthesis.cancel(); isPaused=false; isPlaying=false; updatePlayUI(); nowPlayingLabel.textContent="READY"; liveDot.classList.remove('on'); }
   });
@@ -859,6 +1168,49 @@ body{overflow:hidden !important}
     followText = !followText;
     followBtn.classList.toggle('active', followText);
     followBtn.setAttribute('aria-pressed', String(followText));
+  });
+
+  // ---------- Voice pack card + Kokoro wiring ----------
+  function beginPackDownload(){
+    vpMain.hidden = false; vpSlim.hidden = true;
+    vpDownload.disabled = true; vpSkip.disabled = true;
+    vpTrack.classList.add('show');
+    vpStatus.textContent = 'Starting download\u2026';
+    startPackLoad();
+  }
+  vpDownload.addEventListener('click', beginPackDownload);
+  vpDownload2.addEventListener('click', beginPackDownload);
+  vpSkip.addEventListener('click', function(){
+    lsSet('pdfReader.voicePack', 'declined');
+    vpMain.hidden = true; vpSlim.hidden = false;
+  });
+  voiceGroup.addEventListener('click', function(e){
+    var btn = e.target.closest('.voice-btn'); if (!btn) return;
+    var v = btn.dataset.voice;
+    var wasPlaying = isPlaying && !isPaused;
+    if (v === 'device'){ setEngine('device'); }
+    else {
+      if (v !== kokoroVoice){ kokoroVoice = v; lsSet('pdfReader.voice', v); clearKCache(); }
+      setEngine('kokoro');
+    }
+    if (doc && wasPlaying) speakFromWord(currentWord);
+    else if (doc && isPaused) stopPlayback(false);
+  });
+  kAudio.addEventListener('ended', function(){
+    if (engine !== 'kokoro' || !isPlaying) return;
+    stopTick();
+    var next = currentChunkIdx + 1;
+    if (!doc || next >= chunks.length){
+      if (doc) currentWord = doc.totalWords;
+      isPlaying = false; isPaused = false; kUtter = null;
+      updatePlayUI(); updateProgressUI(); highlightChunk(-1, false);
+      nowPlayingLabel.textContent = 'FINISHED'; liveDot.classList.remove('on');
+      return;
+    }
+    kSpeakFromWord(chunks[next].startWord);
+  });
+  kAudio.addEventListener('error', function(){
+    if (engine === 'kokoro' && isPlaying) fallbackToDevice('Audio playback hit a problem.');
   });
 
   // Seek bar: click / drag
@@ -896,6 +1248,23 @@ body{overflow:hidden !important}
   }, 10000);
 
   window.addEventListener('beforeunload', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); });
+
+  // Voice pack / engine restore
+  (function(){
+    var savedVoice = lsGet('pdfReader.voice');
+    if (savedVoice && KOKORO_VOICES[savedVoice]) kokoroVoice = savedVoice;
+    var vp = lsGet('pdfReader.voicePack');
+    if (vp === 'ready'){
+      showVoiceField();
+      if (lsGet('pdfReader.engine') === 'kokoro') engine = 'kokoro';
+    } else if (vp === 'declined'){
+      voicePack.classList.add('show');
+      vpMain.hidden = true; vpSlim.hidden = false;
+    } else {
+      voicePack.classList.add('show');
+    }
+    syncVoiceChips();
+  })();
 
   if (!('speechSynthesis' in window)){
     showError("This browser doesn't support text-to-speech. Try Chrome, Edge, or Safari to use the reader.");
