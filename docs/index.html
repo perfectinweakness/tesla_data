@@ -351,6 +351,7 @@ body{overflow:hidden !important}
   var tickerRAF = null;
   var tickerWindowStart = -1;
   var wordEls = [];
+  var wordCharStart = [];
   var lastPaintA = -1, lastPaintB = -1;
   var rateFactor = 1;
   var activeWordEnds = null;
@@ -485,7 +486,8 @@ body{overflow:hidden !important}
     transcriptCard.classList.add('show');
     // Render transcript
     transcriptEl.innerHTML = "";
-    wordEls = []; lastPaintA = -1; lastPaintB = -1;
+    wordEls = []; wordCharStart = []; lastPaintA = -1; lastPaintB = -1;
+    var gChar = 0;
     var lastPage = 0, currentPara = null;
     chunks.forEach(function(ch, idx){
       if (ch.page !== lastPage){
@@ -507,6 +509,7 @@ body{overflow:hidden !important}
         span.appendChild(ws);
         span.appendChild(document.createTextNode(" "));
         wordEls.push(ws);
+        wordCharStart.push(gChar); gChar += wd.length + 1;
       });
       span.title = "Play from here — page " + ch.page;
       span.addEventListener('click', function(){ seekToWord(ch.startWord, true); });
@@ -735,8 +738,13 @@ body{overflow:hidden !important}
   }
   function paintCloud(dispF){
     if (!doc || !wordEls.length) return;
-    var center = Math.floor(dispF);
-    var a = Math.max(0, center - 5), b = Math.min(wordEls.length - 1, center + 5);
+    var ci = Math.max(0, Math.min(Math.floor(dispF), wordEls.length - 1));
+    var frac = dispF - Math.floor(dispF);
+    var charPos = (wordCharStart[ci] || 0) + frac * (allWords[ci] ? allWords[ci].length : 0);
+    var R = 15; // glow radius in characters \u2014 roughly 2.5 inches of text across
+    var a = ci, b = ci;
+    while (a > 0 && (charPos - (wordCharStart[a-1] + allWords[a-1].length / 2)) < R + 8) a--;
+    while (b < wordEls.length - 1 && ((wordCharStart[b+1] + allWords[b+1].length / 2) - charPos) < R + 8) b++;
     if (lastPaintA >= 0){
       for (var j = lastPaintA; j <= lastPaintB; j++){
         if (j >= a && j <= b) continue;
@@ -746,14 +754,14 @@ body{overflow:hidden !important}
     }
     for (var i = a; i <= b; i++){
       var el = wordEls[i]; if (!el) continue;
-      var d = i - dispF;
-      var g = Math.max(0, 1 - Math.abs(d) / 3.2);
+      var dC = (wordCharStart[i] + allWords[i].length / 2) - charPos;
+      var g = Math.max(0, 1 - Math.abs(dC) / R);
       g = g * g * (3 - 2 * g);
       el.style.backgroundColor = "rgba(45,212,191," + (g * 0.55).toFixed(3) + ")";
       el.style.boxShadow = g > 0.12 ? "0 0 16px 3px rgba(45,212,191," + (g * 0.45).toFixed(3) + ")" : "";
       if (g > 0.65){ el.style.color = "#04201c"; el.style.opacity = "1"; }
-      else if (d < 0){ el.style.color = ""; el.style.opacity = Math.max(0.5, 0.85 + d * 0.09).toFixed(3); }
-      else { el.style.color = ""; el.style.opacity = Math.max(0.6, 1 - d * 0.06).toFixed(3); }
+      else if (dC < 0){ el.style.color = ""; el.style.opacity = Math.max(0.5, 0.85 + dC * 0.02).toFixed(3); }
+      else { el.style.color = ""; el.style.opacity = Math.max(0.6, 1 - dC * 0.014).toFixed(3); }
     }
     lastPaintA = a; lastPaintB = b;
   }
@@ -768,12 +776,17 @@ body{overflow:hidden !important}
     }
     paintCloud(disp);
     if (isPlaying && !isPaused && followText && wordEls.length){
-      var idx = Math.max(0, Math.min(Math.floor(disp), wordEls.length - 1));
-      var el = wordEls[idx];
-      if (el){
-        var desired = (el.getBoundingClientRect().top - transcriptEl.getBoundingClientRect().top) + transcriptEl.scrollTop - transcriptEl.clientHeight * 0.35;
-        var delta = desired - transcriptEl.scrollTop;
-        if (Math.abs(delta) > 2) transcriptEl.scrollTop += delta * 0.07;
+      var ci2 = Math.max(0, Math.min(Math.floor(disp), wordEls.length - 1));
+      var elA = wordEls[ci2];
+      var elB = wordEls[Math.min(ci2 + 1, wordEls.length - 1)];
+      if (elA){
+        var cTop = transcriptEl.getBoundingClientRect().top;
+        var yA = elA.getBoundingClientRect().top;
+        var yB = (elB && elB !== elA) ? elB.getBoundingClientRect().top : yA;
+        var yPos = yA + (yB - yA) * (disp - Math.floor(disp));
+        var anchorY = cTop + transcriptEl.clientHeight * 0.35;
+        var delta = yPos - anchorY;
+        if (delta !== 0) transcriptEl.scrollTop += delta * 0.5;
       }
     }
     if (isPlaying && !isPaused) tickerRAF = requestAnimationFrame(tickerLoop);
