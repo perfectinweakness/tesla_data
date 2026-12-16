@@ -209,7 +209,7 @@ body{overflow:hidden !important}
   <div class="voicepack" id="voicePack">
     <div id="vpMain">
       <div class="vp-title">Voice pack</div>
-      <p class="vp-text">Four natural voices that run on your device — they work offline and keep playing with the screen off. One-time download, about 92 MB. Or skip it and use your device&rsquo;s built-in voice.</p>
+      <p class="vp-text">Four natural voices that run on your device — they work offline and keep playing with the screen off. One-time download, <span id="vpSize">about 92 MB</span>. Or skip it and use your device&rsquo;s built-in voice.</p>
       <div class="vp-actions">
         <button class="dz-btn" id="vpDownload" type="button">Download voice pack</button>
         <button class="btn-ghost" id="vpSkip" type="button">Use built-in voice</button>
@@ -354,7 +354,7 @@ self.onmessage = async function(e){
   if (m.type === 'load'){
     try {
       tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-        dtype: 'q8', device: 'wasm',
+        dtype: m.dtype || 'q8', device: m.device || 'wasm',
         progress_callback: function(p){ self.postMessage({ type: 'progress', status: p.status, file: p.file, loaded: p.loaded || 0, total: p.total || 0 }); }
       });
       self.postMessage({ type: 'loaded' });
@@ -638,6 +638,8 @@ self.onmessage = async function(e){
   var kokoroVoice = 'af_heart';
   var kWorker = null, kLoadState = 'idle', kSeq = 0, kReqId = 0;
   var kCache = {}, kPending = {}, kWaitPlay = null, kPendingPlay = null, kUtter = null;
+  var kDevice = 'wasm', kDtype = 'q8', kWasmRetry = false;
+  var kCapsPromise = null;
   var kBufferWait = null, kBufferTimer = null;
   var kGenSamples = [];
   var kProgressFiles = {};
@@ -672,12 +674,22 @@ self.onmessage = async function(e){
       if (kLoadState === 'loading'){ kLoadState = 'error'; onPackLoadError('The voice pack could not be loaded.'); }
     };
   }
+  function kDetectCaps(){
+    if (!('gpu' in navigator) || !navigator.gpu.requestAdapter) return Promise.resolve();
+    return navigator.gpu.requestAdapter().then(function(a){
+      if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; }
+    }).catch(function(){}).then(function(){
+      var el = document.getElementById('vpSize');
+      if (el) el.textContent = (kDevice === 'webgpu') ? 'about 160 MB' : 'about 92 MB';
+    });
+  }
   function startPackLoad(){
     try { ensureWorker(); }
     catch(e){ kLoadState = 'error'; onPackLoadError('Voice pack is not supported in this browser.'); return; }
     kLoadState = 'loading';
     kProgressFiles = {};
-    kWorker.postMessage({ type: 'load' });
+    var post = function(){ if (kWorker) kWorker.postMessage({ type: 'load', device: kDevice, dtype: kDtype }); };
+    if (kCapsPromise) kCapsPromise.then(post); else post();
   }
   function onPackProgress(m){
     if (m.file && m.total) kProgressFiles[m.file] = { loaded: m.loaded, total: m.total };
@@ -718,7 +730,17 @@ self.onmessage = async function(e){
     var m = e.data;
     if (m.type === 'progress'){ onPackProgress(m); }
     else if (m.type === 'loaded'){ onPackLoaded(); }
-    else if (m.type === 'load-error'){ kLoadState = 'error'; onPackLoadError('The voice pack download failed.'); }
+    else if (m.type === 'load-error'){
+      if (kDevice === 'webgpu' && !kWasmRetry){
+        kWasmRetry = true;
+        kDevice = 'wasm'; kDtype = 'q8';
+        if (kWorker){ try{ kWorker.terminate(); }catch(e){} kWorker = null; }
+        kLoadState = 'idle';
+        startPackLoad();
+        return;
+      }
+      kLoadState = 'error'; onPackLoadError('The voice pack download failed.');
+    }
     else if (m.type === 'audio'){
       var pend = kPending[m.id]; if (!pend) return; delete kPending[m.id];
       var entry = kCache[pend.key]; if (!entry) return;
@@ -1387,6 +1409,7 @@ self.onmessage = async function(e){
   (function(){
     var savedVoice = lsGet('pdfReader.voice');
     if (savedVoice && KOKORO_VOICES[savedVoice]) kokoroVoice = savedVoice;
+    kCapsPromise = kDetectCaps();
     syncVoiceChips();
     checkPackInCache().then(function(present){
       if (present){
