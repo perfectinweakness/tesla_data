@@ -41,7 +41,7 @@
   /* Dropzone */
   .dropzone{
     border:1.8px dashed color-mix(in srgb, var(--muted) 45%, transparent);
-    background:var(--surface);border-radius:20px;padding:18px 20px 26px;text-align:center;cursor:pointer;
+    background:var(--surface);border-radius:20px;padding:24px 20px;text-align:center;cursor:pointer;
     transition:border-color .15s, background .15s, transform .1s; outline:none;
   }
   .dropzone:hover,.dropzone:focus-visible{border-color:var(--accent)}
@@ -50,7 +50,6 @@
   .dz-icon svg{width:28px;height:28px}
   .dz-title{font-weight:600;font-size:17px}
   .dz-sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:6px}
-  .dz-step{font-weight:700;font-size:13.5px;text-align:left;margin-bottom:16px}
   .dz-btn{margin-top:0;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
   .dz-meta{margin-top:14px;font-size:12px;color:var(--muted2);font-family:"IBM Plex Mono",monospace;letter-spacing:.02em}
 
@@ -171,7 +170,8 @@ body{overflow:hidden !important}
 .wrap{display:flex;flex-direction:column;padding-top:20px;padding-bottom:20px}
 .wrap>*{flex-shrink:0}
 .intro{margin-top:auto}
-.how{margin-bottom:auto}
+.dropzone{margin-bottom:auto}
+.transcript-card{margin-bottom:auto}
 </style>
 </head>
 <body>
@@ -182,8 +182,7 @@ body{overflow:hidden !important}
 
   <!-- Upload -->
   <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF file">
-    <div class="dz-step">1 — Add a PDF</div>
-    <button class="dz-btn" id="browseBtn" type="button">Select text-based PDF</button>
+    <button class="dz-btn" id="browseBtn" type="button">Select a text-based PDF to begin</button>
     <input class="hidden-input" type="file" id="fileInput" accept="application/pdf,.pdf" />
   </div>
 
@@ -277,11 +276,6 @@ body{overflow:hidden !important}
     </div>
     <div class="transcript" id="transcript"></div>
   </section>
-
-  <div class="how" id="howGrid">
-    <div class="how-card"><b>2 — Press play</b></div>
-    <div class="how-card"><b>3 — Control the pace</b></div>
-  </div>
 
   <div class="modal-backdrop" id="noTextModal">
     <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="noTextTitle">
