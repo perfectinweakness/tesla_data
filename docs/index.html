@@ -1398,11 +1398,12 @@ self.onmessage = async function(e){
   // if the Kokoro model file is in the browser cache, we're good; if not, prompt.
   function checkPackInCache(){
     if (!('caches' in window)) return Promise.resolve(false);
+    var want = (kDevice === 'webgpu') ? 'fp16' : 'quantized';
     return caches.keys().then(function(names){
       return Promise.all(names.map(function(n){ return caches.open(n).then(function(c){ return c.keys(); }); }));
     }).then(function(all){
       var found = false;
-      all.forEach(function(reqs){ reqs.forEach(function(r){ if (r.url.indexOf('Kokoro-82M') !== -1 && r.url.indexOf('.onnx') !== -1) found = true; }); });
+      all.forEach(function(reqs){ reqs.forEach(function(r){ if (r.url.indexOf('Kokoro-82M') !== -1 && r.url.indexOf(want) !== -1) found = true; }); });
       return found;
     }).catch(function(){ return false; });
   }
@@ -1411,7 +1412,7 @@ self.onmessage = async function(e){
     if (savedVoice && KOKORO_VOICES[savedVoice]) kokoroVoice = savedVoice;
     kCapsPromise = kDetectCaps();
     syncVoiceChips();
-    checkPackInCache().then(function(present){
+    kCapsPromise.then(function(){ return checkPackInCache(); }).then(function(present){
       if (present){
         lsSet('pdfReader.voicePack', 'ready');
         showVoiceField();
