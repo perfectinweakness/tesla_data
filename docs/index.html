@@ -214,6 +214,7 @@ body{overflow:hidden !important}
         <button class="dz-btn" id="vpDownload" type="button">Download voice pack</button>
         <button class="btn-ghost" id="vpSkip" type="button">Use built-in voice</button>
       </div>
+      <div class="vp-status" id="vpAccel"></div>
       <div class="progress-track" id="vpTrack"><div class="progress-fill" id="vpFill"></div></div>
       <div class="vp-status" id="vpStatus"></div>
     </div>
@@ -294,7 +295,7 @@ body{overflow:hidden !important}
         </div>
       </div>
       <div class="field" id="voiceField" hidden>
-        <label>Voice</label>
+        <label>Voice <span id="voiceMode" style="color:var(--accent)"></span></label>
         <div class="speeds" id="voiceGroup" role="group" aria-label="Voice">
           <button class="speed-btn voice-btn" data-voice="af_heart" type="button">US Female</button>
           <button class="speed-btn voice-btn" data-voice="am_michael" type="button">US Male</button>
@@ -675,13 +676,22 @@ self.onmessage = async function(e){
     };
   }
   function kDetectCaps(){
-    if (!('gpu' in navigator) || !navigator.gpu.requestAdapter) return Promise.resolve();
-    return navigator.gpu.requestAdapter().then(function(a){
-      if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; }
-    }).catch(function(){}).then(function(){
+    var publish = function(){
+      var gpu = (kDevice === 'webgpu');
       var el = document.getElementById('vpSize');
-      if (el) el.textContent = (kDevice === 'webgpu') ? 'about 160 MB' : 'about 92 MB';
-    });
+      if (el) el.textContent = gpu ? 'about 160 MB \u00b7 GPU pack' : 'about 92 MB \u00b7 CPU pack';
+      var ac = document.getElementById('vpAccel');
+      if (ac) ac.textContent = gpu ? 'GPU acceleration is available on this device \u2014 generation will be fast.'
+                                   : 'GPU acceleration is not available in this browser \u2014 the CPU pack generates slowly.';
+      var vm = document.getElementById('voiceMode');
+      if (vm) vm.textContent = gpu ? '\u00b7 GPU' : '\u00b7 CPU';
+    };
+    if (!('gpu' in navigator) || !navigator.gpu.requestAdapter){ publish(); return Promise.resolve(); }
+    return navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
+      .then(function(a){ return a || navigator.gpu.requestAdapter(); })
+      .then(function(a){ if (a){ kDevice = 'webgpu'; kDtype = 'fp16'; } })
+      .catch(function(){})
+      .then(publish);
   }
   function startPackLoad(){
     try { ensureWorker(); }
