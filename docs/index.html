@@ -850,6 +850,11 @@ body{overflow:hidden !important}
   // Controls wiring
   playBtn.addEventListener('click', function(){
     if (!doc) return;
+    if (isPlaying && !isPaused && window.speechSynthesis && !speechSynthesis.speaking && !speechSynthesis.pending && (Date.now() - chunkStartedAt > 2000)){
+      // Speech engine stopped while the app was away (e.g. screen locked) — restart from the current word
+      speakFromWord(currentWord);
+      return;
+    }
     if (isPlaying && !isPaused) pause();
     else {
       // If pause-fallback was used, speechSynthesis.paused is false — just speak
@@ -915,6 +920,15 @@ body{overflow:hidden !important}
       try{ speechSynthesis.resume(); }catch(e){}
     }
   }, 10000);
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') return;
+    if (isPlaying && !isPaused && 'speechSynthesis' in window && !speechSynthesis.speaking && !speechSynthesis.pending && (Date.now() - chunkStartedAt > 2000)){
+      isPlaying = false; isPaused = false; stopTick();
+      nowPlayingLabel.textContent = "READY"; liveDot.classList.remove('on');
+      updatePlayUI(); updateProgressUI();
+    }
+  });
 
   window.addEventListener('beforeunload', function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); });
 
