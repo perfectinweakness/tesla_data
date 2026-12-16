@@ -152,11 +152,11 @@
   .how-card b{font-size:13.5px;display:block;margin-bottom:5px}
   .how-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
   .foot{margin-top:18px;text-align:center;color:var(--muted2);font-size:12.5px;line-height:1.6;padding:0 10px}
-  .intro,.dropzone{transition:opacity .28s ease}
+  .intro,.dropzone{transition:opacity .35s ease}
   .intro.leaving,.dropzone.leaving{opacity:0}
   body.doc-open .intro,body.doc-open .dropzone{display:none}
-  .fade-in{animation:fadeUp .38s ease both}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeUp .5s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   @media (prefers-reduced-motion: reduce){.fade-in{animation:none}.intro,.dropzone{transition:none}}
   .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   input[type=file].hidden-input{display:none}
@@ -424,9 +424,7 @@ body{overflow:hidden !important}
       }
       buildChunks(pageTexts);
       doc = { name: file.name, numPages: numPages, totalWords: totalWords, fullText: fullText };
-      renderDoc();
       setLoading(false);
-      // Scroll player into view on small screens
       transitionToPlayer();
     }catch(err){
       console.error(err);
@@ -484,38 +482,29 @@ body{overflow:hidden !important}
     nowMarquee.classList.add('show');
     player.classList.add('show');
     transcriptCard.classList.add('show');
-    // Render transcript
-    transcriptEl.innerHTML = "";
+    // Render transcript (single innerHTML build \u2014 far less main-thread jank)
     wordEls = []; wordCharStart = []; lastPaintA = -1; lastPaintB = -1;
     var gChar = 0;
-    var lastPage = 0, currentPara = null;
+    var lastPage = 0, paraOpen = false;
+    var html = "";
     chunks.forEach(function(ch, idx){
       if (ch.page !== lastPage){
+        if (paraOpen){ html += "</p>"; paraOpen = false; }
         lastPage = ch.page;
-        var marker = document.createElement('div');
-        marker.className = "page-marker"; marker.textContent = "Page " + ch.page;
-        transcriptEl.appendChild(marker);
-        currentPara = null;
+        html += '<div class="page-marker">Page ' + ch.page + '</div>';
       }
-      if (!currentPara){
-        currentPara = document.createElement('p'); currentPara.className="para";
-        transcriptEl.appendChild(currentPara);
-      }
-      var span = document.createElement('span');
-      span.className="chunk"; span.dataset.idx=idx;
+      if (!paraOpen){ html += '<p class="para">'; paraOpen = true; }
+      html += '<span class="chunk" data-idx="' + idx + '">';
       ch.words.forEach(function(wd){
-        var ws = document.createElement('span');
-        ws.className = "w"; ws.textContent = wd;
-        span.appendChild(ws);
-        span.appendChild(document.createTextNode(" "));
-        wordEls.push(ws);
+        html += '<span class="w">' + wd.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + '</span> ';
         wordCharStart.push(gChar); gChar += wd.length + 1;
       });
-      span.title = "Play from here — page " + ch.page;
-      span.addEventListener('click', function(){ seekToWord(ch.startWord, true); });
-      currentPara.appendChild(span);
-      if (ch.paraBreak) currentPara = null;
+      html += '</span>';
+      if (ch.paraBreak){ html += "</p>"; paraOpen = false; }
     });
+    if (paraOpen) html += "</p>";
+    transcriptEl.innerHTML = html;
+    wordEls = Array.prototype.slice.call(transcriptEl.querySelectorAll('.w'));
     currentWord = 0; currentChunkIdx = 0; isPlaying=false; isPaused=false;
     updatePlayUI(); updateProgressUI(); highlightChunk(0, false);
   }
@@ -527,10 +516,13 @@ body{overflow:hidden !important}
     setTimeout(function(){
       document.body.classList.add('doc-open');
       if (wrapEl) wrapEl.scrollTop = 0;
-      [nowMarquee, docHead, player, transcriptCard].forEach(function(el){
-        el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in');
+      renderDoc();
+      [nowMarquee, docHead, player, transcriptCard].forEach(function(el, i){
+        el.classList.remove('fade-in'); void el.offsetWidth;
+        el.style.animationDelay = (i * 70) + "ms";
+        el.classList.add('fade-in');
       });
-    }, 290);
+    }, 360);
   }
 
   // ---------- Playback engine ----------
@@ -856,6 +848,11 @@ body{overflow:hidden !important}
     updateProgressUI();
     if (isPlaying && !isPaused) restartFromWord(currentWord);
     else if (isPaused){ utteranceSeq++; speechSynthesis.cancel(); isPaused=false; isPlaying=false; updatePlayUI(); nowPlayingLabel.textContent="READY"; liveDot.classList.remove('on'); }
+  });
+
+  transcriptEl.addEventListener('click', function(e){
+    var c = (e.target && e.target.closest) ? e.target.closest('.chunk') : null;
+    if (c && doc) seekToWord(chunks[parseInt(c.dataset.idx,10)].startWord, true);
   });
 
   followBtn.addEventListener('click', function(){
