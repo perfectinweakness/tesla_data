@@ -50,7 +50,8 @@
   .dz-icon svg{width:28px;height:28px}
   .dz-title{font-weight:600;font-size:17px}
   .dz-sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:6px}
-  .dz-btn{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
+  .dz-step{font-weight:600;font-size:17px;margin-bottom:18px}
+  .dz-btn{margin-top:0;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
   .dz-meta{margin-top:14px;font-size:12px;color:var(--muted2);font-family:"IBM Plex Mono",monospace;letter-spacing:.02em}
 
   .statusbar{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-items:center;gap:12px}
@@ -143,7 +144,7 @@
   @media (prefers-color-scheme: dark){.chunk.active{background:#134e4a;color:#ccfbf1}}
 
   .how{margin-top:18px;display:grid;grid-template-columns:1fr;gap:10px}
-  @media(min-width:680px){.how{grid-template-columns:1fr 1fr 1fr}}
+  @media(min-width:680px){.how{grid-template-columns:1fr 1fr}}
   .how-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .how-card b{font-size:13.5px;display:block;margin-bottom:5px}
   .how-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
@@ -173,13 +174,8 @@ body{overflow:hidden !important}
 
   <!-- Upload -->
   <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF file">
-    <div class="dz-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
-    </div>
-    <div class="dz-title" id="dzTitle">Drop a PDF here, or tap to browse</div>
-    <div class="dz-sub">Works with text-based PDFs — articles, reports, ebooks, papers.<br>Scanned-image PDFs with no selectable text can't be read aloud.</div>
-    <button class="dz-btn" id="browseBtn" type="button">Choose PDF file</button>
-    <div class="dz-meta">PDF ONLY &nbsp;·&nbsp; PROCESSED LOCALLY IN YOUR BROWSER</div>
+    <div class="dz-step">1 — Add a PDF</div>
+    <button class="dz-btn" id="browseBtn" type="button">Select text-based PDF</button>
     <input class="hidden-input" type="file" id="fileInput" accept="application/pdf,.pdf" />
   </div>
 
@@ -275,7 +271,6 @@ body{overflow:hidden !important}
   </section>
 
   <div class="how" id="howGrid">
-    <div class="how-card"><b>1 — Add a PDF</b></div>
     <div class="how-card"><b>2 — Press play</b></div>
     <div class="how-card"><b>3 — Control the pace</b></div>
   </div>
@@ -317,15 +312,6 @@ body{overflow:hidden !important}
       transcriptCard=document.getElementById('transcriptCard'), transcriptEl=document.getElementById('transcript'),
       transcriptSub=document.getElementById('transcriptSub'), newFileBtn=document.getElementById('newFileBtn'),
       copyTextBtn=document.getElementById('copyTextBtn'), tickerTrack=document.getElementById('tickerTrack');
-
-  // Device-aware dropzone wording: on phones (coarse primary pointer) there is
-  // no drag-and-drop, so the text offers browsing only; desktops keep both.
-  var mobileUI = false;
-  try { mobileUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches); } catch(e) {}
-  if (mobileUI) {
-    var dzTitleEl = document.getElementById('dzTitle');
-    if (dzTitleEl) dzTitleEl.textContent = "Tap to browse for a PDF";
-  }
 
   // State
   var doc = null; // {name, numPages, totalWords, chunks:[], pages:[] , fullText}
