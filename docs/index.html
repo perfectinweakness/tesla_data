@@ -144,7 +144,7 @@
   .chunk{cursor:pointer;border-radius:4px;padding:1px 1px;transition:background .15s}
   .chunk:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
   .chunk.active{background:transparent}
-  .transcript .w{border-radius:4px;padding:0 1px;transition:background-color .12s linear,color .12s linear,opacity .12s linear}
+  .transcript .w{border-radius:4px;padding:0 1px;transition:background-color .12s linear,box-shadow .12s linear,color .12s linear,opacity .12s linear}
 
   .how{margin-top:18px;display:grid;grid-template-columns:1fr;gap:10px}
   @media(min-width:680px){.how{grid-template-columns:1fr 1fr}}
@@ -352,6 +352,7 @@ body{overflow:hidden !important}
   var allWords = [];
   var lastTickerWord = -1;
   var playheadFloat = 0;
+  var floatBase = 0, floatBaseAt = 0, floatVel = 0;
   var tickerRAF = null;
   var tickerWindowStart = -1;
   var wordEls = [];
@@ -557,6 +558,7 @@ body{overflow:hidden !important}
     currentChunkIdx = idx;
     currentWord = wordIdx;
     playheadFloat = wordIdx;
+    floatBase = wordIdx; floatBaseAt = Date.now(); floatVel = wps(rate) * rateFactor;
     chunkStartWord = wordIdx;
     activeUtteranceText = textToSpeak;
     activeWordEnds = []; activeCharTotal = textToSpeak.length;
@@ -576,6 +578,7 @@ body{overflow:hidden !important}
           var spoken = textToSpeak.slice(0, e.charIndex).split(/\s+/).filter(Boolean).length;
           currentWord = Math.min(chunkStartWord + spoken, doc.totalWords);
           if (chunkStartWord + spoken > playheadFloat) playheadFloat = chunkStartWord + spoken;
+          floatBase = chunkStartWord + spoken; floatBaseAt = Date.now();
           if (e.charIndex > 0 && activeCharTotal > 0){
             var elB = (Date.now() - chunkStartedAt) / 1000;
             if (elB > 0.3){
@@ -643,6 +646,7 @@ body{overflow:hidden !important}
           }
           var fAbs = chunkStartWord + Math.min(fPos, activeSpokenWords);
           if (fAbs > playheadFloat && fAbs <= chunkStartWord + activeSpokenWords) playheadFloat = fAbs;
+          floatBase = fAbs; floatBaseAt = Date.now(); floatVel = wps(rate) * rateFactor;
         }
       }
       updateProgressUI();
@@ -733,35 +737,44 @@ body{overflow:hidden !important}
   function renderTicker(){
     if (!doc || !allWords.length) return;
     if (!isPlaying) playheadFloat = currentWord;
-    paintCloud();
+    paintCloud(playheadFloat);
   }
-  function paintCloud(){
+  function paintCloud(dispF){
     if (!doc || !wordEls.length) return;
-    var center = Math.floor(playheadFloat);
-    var a = Math.max(0, center - 3), b = Math.min(wordEls.length - 1, center + 3);
+    var center = Math.floor(dispF);
+    var a = Math.max(0, center - 5), b = Math.min(wordEls.length - 1, center + 5);
     if (lastPaintA >= 0){
       for (var j = lastPaintA; j <= lastPaintB; j++){
         if (j >= a && j <= b) continue;
         var ej = wordEls[j];
-        if (ej){ ej.style.backgroundColor = ""; ej.style.color = ""; ej.style.opacity = ""; }
+        if (ej){ ej.style.backgroundColor = ""; ej.style.boxShadow = ""; ej.style.color = ""; ej.style.opacity = ""; }
       }
     }
     for (var i = a; i <= b; i++){
       var el = wordEls[i]; if (!el) continue;
-      var d = i - playheadFloat;
-      var g = Math.max(0, 1 - Math.abs(d) / 2.4);
+      var d = i - dispF;
+      var g = Math.max(0, 1 - Math.abs(d) / 3.2);
       g = g * g * (3 - 2 * g);
-      el.style.backgroundColor = "rgba(45,212,191," + (g * 0.85).toFixed(3) + ")";
-      if (g > 0.5){ el.style.color = "#04201c"; el.style.opacity = "1"; }
-      else if (d < 0){ el.style.color = ""; el.style.opacity = Math.max(0.45, 0.8 + d * 0.12).toFixed(3); }
-      else { el.style.color = ""; el.style.opacity = Math.max(0.55, 1 - d * 0.08).toFixed(3); }
+      el.style.backgroundColor = "rgba(45,212,191," + (g * 0.55).toFixed(3) + ")";
+      el.style.boxShadow = g > 0.12 ? "0 0 16px 3px rgba(45,212,191," + (g * 0.45).toFixed(3) + ")" : "";
+      if (g > 0.65){ el.style.color = "#04201c"; el.style.opacity = "1"; }
+      else if (d < 0){ el.style.color = ""; el.style.opacity = Math.max(0.5, 0.85 + d * 0.09).toFixed(3); }
+      else { el.style.color = ""; el.style.opacity = Math.max(0.6, 1 - d * 0.06).toFixed(3); }
     }
     lastPaintA = a; lastPaintB = b;
   }
   function tickerLoop(){
-    paintCloud();
+    var disp = playheadFloat;
+    if (isPlaying && !isPaused){
+      disp = floatBase + floatVel * (Date.now() - floatBaseAt) / 1000;
+      var cap = chunkStartWord + (activeSpokenWords || 0);
+      if (disp > cap) disp = cap;
+      if (disp < playheadFloat) disp = playheadFloat;
+      if (disp > playheadFloat + 2.5) disp = playheadFloat + 2.5;
+    }
+    paintCloud(disp);
     if (isPlaying && !isPaused && followText && wordEls.length){
-      var idx = Math.max(0, Math.min(Math.floor(playheadFloat), wordEls.length - 1));
+      var idx = Math.max(0, Math.min(Math.floor(disp), wordEls.length - 1));
       var el = wordEls[idx];
       if (el){
         var desired = (el.getBoundingClientRect().top - transcriptEl.getBoundingClientRect().top) + transcriptEl.scrollTop - transcriptEl.clientHeight * 0.35;
