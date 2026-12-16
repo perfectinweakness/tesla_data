@@ -111,13 +111,19 @@
   .speeds{display:flex;gap:6px;flex-wrap:wrap}
   .speed-btn{border:1px solid var(--player-line);background:transparent;color:var(--player-ink);border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px;cursor:pointer;font-family:"IBM Plex Mono",monospace}
   .speed-btn.active{background:#2dd4bf;border-color:#2dd4bf;color:#04201c}
-  .voice-select{background:#242932;color:var(--player-ink);border:1px solid var(--player-line);border-radius:999px;padding:0 12px;max-width:280px;min-height:38px;font-size:13.5px}
-  .voice-detail{font-size:11.5px;color:var(--player-muted);margin-top:6px;max-width:280px;line-height:1.45}
-  .voice-detail strong{color:var(--player-ink);font-weight:600}
   .mini-btn{border:1px solid var(--player-line);background:transparent;color:var(--player-ink);border-radius:999px;padding:0 14px;min-height:38px;font-size:13.5px;font-weight:500;cursor:pointer}
   .mini-btn.active{background:#fff;color:#111;border-color:#fff}
   .hint{font-size:12px;color:var(--player-muted);width:100%;line-height:1.5}
   .hint kbd{font-family:"IBM Plex Mono",monospace;background:#242932;border:1px solid var(--player-line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:11px;color:var(--player-ink)}
+  .ticker{margin-top:14px;border-top:1px solid var(--player-line);padding:13px 4px 2px;min-height:58px;display:flex;align-items:center;justify-content:center}
+  .ticker-track{font-family:"IBM Plex Serif",Georgia,serif;font-size:16.5px;line-height:1.65;text-align:center;max-height:56px;overflow:hidden}
+  .tk-w{transition:color .18s ease,background-color .18s ease,opacity .18s ease;padding:1px 3px;border-radius:5px;color:var(--player-muted);opacity:.55}
+  .tk-done{opacity:.35}
+  .tk-prev{color:var(--player-ink);opacity:.8}
+  .tk-cur{background:#2dd4bf;color:#04201c;font-weight:700;opacity:1}
+  .tk-next{color:var(--player-ink);opacity:.95}
+  .tk-up{opacity:.55}
+  .tk-idle{font-family:"IBM Plex Sans",sans-serif;font-size:13px;color:var(--player-muted)}
 
   /* Transcript */
   .transcript-card{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
@@ -163,7 +169,6 @@ body{overflow:hidden !important}
 <div class="wrap">
   <div class="intro">
     <h1>Listen to any PDF,<br><em>hands-free.</em></h1>
-    <p>Drop in a PDF and hear it read aloud right in your browser. Pause anytime, change the speed, or jump 15 seconds forward and back — no uploads to a server, the file never leaves your device.</p>
   </div>
 
   <!-- Upload -->
@@ -171,7 +176,7 @@ body{overflow:hidden !important}
     <div class="dz-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
     </div>
-    <div class="dz-title">Drop a PDF here, or tap to browse</div>
+    <div class="dz-title" id="dzTitle">Drop a PDF here, or tap to browse</div>
     <div class="dz-sub">Works with text-based PDFs — articles, reports, ebooks, papers.<br>Scanned-image PDFs with no selectable text can't be read aloud.</div>
     <button class="dz-btn" id="browseBtn" type="button">Choose PDF file</button>
     <div class="dz-meta">PDF ONLY &nbsp;·&nbsp; PROCESSED LOCALLY IN YOUR BROWSER</div>
@@ -239,11 +244,6 @@ body{overflow:hidden !important}
 
     <div class="player-bottom">
       <div class="field">
-        <label for="voiceSelect">Voice</label>
-        <select class="voice-select" id="voiceSelect"><option>Default voice</option></select>
-        <div class="voice-detail" id="voiceDetail">Voices are labelled by accent, age and style — pick the description that sounds right, then press play to hear it.</div>
-      </div>
-      <div class="field">
         <label>Speed</label>
         <div class="speeds" id="speedGroup" role="group" aria-label="Playback speed">
           <button class="speed-btn" data-rate="0.75" type="button">0.75×</button>
@@ -261,6 +261,7 @@ body{overflow:hidden !important}
       </div>
       <p class="hint">Shortcuts: <kbd>Space</kbd> play / pause &nbsp;·&nbsp; <kbd>←</kbd> back 15s &nbsp;·&nbsp; <kbd>→</kbd> forward 15s &nbsp;·&nbsp; Tap any sentence below to jump there. Skipping is estimated from reading speed — about 38 words ≈ 15 seconds at 1.0×.</p>
     </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
   </section>
 
   <!-- Transcript -->
@@ -274,12 +275,12 @@ body{overflow:hidden !important}
   </section>
 
   <div class="how" id="howGrid">
-    <div class="how-card"><b>1 — Add a PDF</b><p>Drag a file in or tap Choose. Text is extracted page by page on your device — nothing is uploaded.</p></div>
-    <div class="how-card"><b>2 — Pick a voice &amp; press play</b><p>Voices are named by how they sound — Great British Man, American Woman, Younger Woman and more. Pick one, then press play and follow the highlighted sentence.</p></div>
+    <div class="how-card"><b>1 — Add a PDF</b><p id="howAddText">Drag a file in or tap Choose. Text is extracted page by page on your device — nothing is uploaded.</p></div>
+    <div class="how-card"><b>2 — Press play</b><p>Press play and follow the moving highlight at the bottom of the player — it tracks the word being read. Tap any sentence in the text to jump straight to it.</p></div>
     <div class="how-card"><b>3 — Control the pace</b><p>Pause, switch between 0.75×–1.5×, or skip ±15 seconds. Tap any sentence to jump straight to it.</p></div>
   </div>
 
-  <p class="foot">Tip: the voice list comes from your browser and device, so the descriptions you see will vary — Chrome on desktop usually offers the most natural voices; on iPhone, use Safari for the best selection. The small line under the voice picker shows the original system name for reference. If playback stops on long documents, press play again — some browsers pause long speech automatically.</p>
+  <p class="foot">Tip: the reader uses your device&rsquo;s built-in voice. If playback stops on long documents, press play again — some browsers pause long speech automatically.</p>
 </div>
 
 <script>
@@ -312,11 +313,22 @@ body{overflow:hidden !important}
       timeElapsed=document.getElementById('timeElapsed'), timeRemaining=document.getElementById('timeRemaining'), timeTotal=document.getElementById('timeTotal'),
       playBtn=document.getElementById('playBtn'), playIcon=document.getElementById('playIcon'), pauseIcon=document.getElementById('pauseIcon'),
       back15Btn=document.getElementById('back15Btn'), fwd15Btn=document.getElementById('fwd15Btn'), restartBtn=document.getElementById('restartBtn'),
-      stopBtn=document.getElementById('stopBtn'), voiceSelect=document.getElementById('voiceSelect'),
+      stopBtn=document.getElementById('stopBtn'),
       speedGroup=document.getElementById('speedGroup'), followBtn=document.getElementById('followBtn'),
       transcriptCard=document.getElementById('transcriptCard'), transcriptEl=document.getElementById('transcript'),
       transcriptSub=document.getElementById('transcriptSub'), newFileBtn=document.getElementById('newFileBtn'),
-      copyTextBtn=document.getElementById('copyTextBtn');
+      copyTextBtn=document.getElementById('copyTextBtn'), tickerTrack=document.getElementById('tickerTrack');
+
+  // Device-aware dropzone wording: on phones (coarse primary pointer) there is
+  // no drag-and-drop, so the text offers browsing only; desktops keep both.
+  var mobileUI = false;
+  try { mobileUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches); } catch(e) {}
+  if (mobileUI) {
+    var dzTitleEl = document.getElementById('dzTitle');
+    if (dzTitleEl) dzTitleEl.textContent = "Tap to browse for a PDF";
+    var howAddEl = document.getElementById('howAddText');
+    if (howAddEl) howAddEl.textContent = "Tap Choose and pick a file. Text is extracted page by page on your device \u2014 nothing is uploaded.";
+  }
 
   // State
   var doc = null; // {name, numPages, totalWords, chunks:[], pages:[] , fullText}
@@ -332,164 +344,12 @@ body{overflow:hidden !important}
   var chunkStartWord = 0;
   var activeUtteranceText = "";
   var tickTimer = null;
-  var selectedVoice = null;
-  var voices = [];
-
-  // ---------- Voices ----------
-  var voiceDetail = document.getElementById('voiceDetail');
-
-  var REGION_BY_LANG = {
-    'en-gb':'British','en-uk':'British','en-us':'American','en-au':'Australian','en-ca':'Canadian',
-    'en-in':'Indian','en-ie':'Irish','en-nz':'New Zealand','en-za':'South African','en-sg':'Singaporean','en-ph':'Filipino',
-    'de-de':'German','de-at':'Austrian German','de-ch':'Swiss German',
-    'fr-fr':'French','fr-ca':'Canadian French','fr-be':'Belgian French','fr-ch':'Swiss French',
-    'es-es':'Spanish','es-mx':'Mexican Spanish','es-us':'American Spanish','es-ar':'Argentinian Spanish','es-co':'Colombian Spanish','es-cl':'Chilean Spanish',
-    'it-it':'Italian','pt-br':'Brazilian Portuguese','pt-pt':'Portuguese',
-    'nl-nl':'Dutch','nl-be':'Belgian Dutch',
-    'ja-jp':'Japanese','ko-kr':'Korean','zh-cn':'Chinese','zh-tw':'Taiwanese Chinese','zh-hk':'Hong Kong Chinese',
-    'ru-ru':'Russian','pl-pl':'Polish','sv-se':'Swedish','da-dk':'Danish','nb-no':'Norwegian','no-no':'Norwegian','nn-no':'Norwegian','fi-fi':'Finnish',
-    'tr-tr':'Turkish','hi-in':'Hindi','id-id':'Indonesian','th-th':'Thai','vi-vn':'Vietnamese','uk-ua':'Ukrainian',
-    'cs-cz':'Czech','sk-sk':'Slovak','hu-hu':'Hungarian','ro-ro':'Romanian','el-gr':'Greek','he-il':'Hebrew','ar-eg':'Egyptian Arabic','ar-sa':'Arabic'
-  };
-  var LANG_BY_CODE = { en:'English', de:'German', fr:'French', es:'Spanish', it:'Italian', pt:'Portuguese', nl:'Dutch', ja:'Japanese', ko:'Korean', zh:'Chinese', ru:'Russian', pl:'Polish', sv:'Swedish', da:'Danish', nb:'Norwegian', no:'Norwegian', fi:'Finnish', tr:'Turkish', hi:'Hindi', id:'Indonesian', th:'Thai', vi:'Vietnamese', uk:'Ukrainian', cs:'Czech', sk:'Slovak', hu:'Hungarian', ro:'Romanian', el:'Greek', he:'Hebrew', ar:'Arabic' };
-
-  var FEMALE_NAMES = ['samantha','zira','susan','hazel','catherine','karen','moira','fiona','tessa','veena','allison','ava','joanna','salli','kimberly','ivy','ruth','aria','jenny','emma','ana','michelle','ashley','libby','mia','sonia','natasha','leah','amy','olivia','sophia','isabella','charlotte','evelyn','harper','ella','grace','chloe','victoria','lily','violet','nora','hannah','serena','kate','alice','claire','lucy','anna','maria','elena','laura','sara','sarah','julia','katja','marlene','petra','angelica','paulina','lucia','carmen','conchita','monica','esperanza','marisol','aurelie','virginie','amelie','celine','lea','marie','audrey','denise','sylvie','nathalie','isabelle','caroline','federica','chiara','bianca','elsa','paola','silvia','giulia','renata','fernanda','camila','mariana','aline','vitoria','kyoko','nanami','haruka','ayumi','yuna','seoyeon','jiwoo','sunhi','heami','mei','ting','xiao','hui','yan','ling','lili','hanh','linh','priya','aditi','neha','kavya','ananya','lekha','kalpana','madhur','katarzyna','zofia','agnieszka','ewa','magdalena','natalia','olga','tatiana','irina','ekaterina','anastasia','yulia','svetlana','oksana','galina','larisa','nina','milena','lucie','tereza','katerina','eliska','zuzana','eva','jana','hanna','satu','heidi','aina','elin','astrid','ingrid','liv','solveig','sigrid','kari','marit','ida','thea','sofie','maja','wilma','alma','agnes','ebba','freja','clara','mathilde','alberte','sofia','julie','camille','zoe','manon','jade','louise','ambre','louna','yuki','aiko','hana','sakura','yui','rin','akari','himari'];
-  var MALE_NAMES = ['alex','daniel','david','mark','george','james','fred','tom','thomas','arthur','brian','christopher','eric','guy','roger','ryan','aaron','albert','andrew','anthony','antonio','benjamin','brandon','carl','carlos','charles','christian','dan','diego','dominic','donald','douglas','dylan','edward','elliot','enrique','erik','ethan','evan','federico','felipe','felix','fernando','francesco','francisco','frank','gabriel','gareth','gary','gavin','geoffrey','gerald','giorgio','giovanni','giuseppe','gordon','graham','grant','gregory','guillermo','gustavo','hans','harald','harold','harry','hector','henry','herbert','hiroshi','howard','hugh','hugo','ian','igor','ivan','jacob','jacques','jaime','javier','jean','jens','jerome','jesse','jesus','jimmy','joachim','joaquin','joe','joel','johan','johann','johannes','john','jonathan','jorge','jose','josef','joseph','joshua','juan','julian','justin','karl','keith','kelvin','ken','kenneth','kevin','klaus','kurt','kyle','lambert','lamberto','lars','larry','laurent','laurence','laurie','lawrence','leandro','lee','leif','leigh','leighton','leighton','leon','leonard','leonardo','luca','matteo','alessandro','lorenzo','davide','simone','riccardo','daniele','stefano','alberto','emanuele','filippo','mattia','michele','marco','gabriele','stefan','lukas','paul','finn','luis','elias','noah','maximilian','alexander','moritz','tim','jan','niklas','simon','fabian','oliver','william','liam','owen','nathan','caleb','luke','adam','isaac','nolan','hunter','levi','lucas','aaron','connor','sebastian','logan','mason','elijah','reed','yannick','yann','stewart','stuart','stephen','steven','stewart'];
-  // Younger-sounding modern / neural voices
-  var YOUNGER_NAMES = ['aria','jenny','ana','emma','ava','allison','ivy','kimberly','salli','joanna','libby','mia','sonia','natasha','michelle','ashley','amber','lily','nora','olivia','sophia','ella','grace','chloe','isabella','charlotte','amelia','harper','evelyn','abigail','emily','camila','luna','avery','mila','scarlett','penelope','layla','lillian','addison','ellie','stella','natalie','leah','hazel','violet','aurora','savannah','audrey','brooklyn','bella','claire','skylar','anna','caroline','kennedy','samantha','maya','kinsley','naomi','aaliyah','elena','ariana','gabriella','alice','madelyn','ruby','eva','serenity','autumn','adalyn','hailey','gianna','valentina','isla','eliana','quinn','nevaeh','sadie','piper','lydia','alexa','josephine','emery','julia','delilah','arianna','vivian','kayla','lyla'];
-
-  function extractPersona(name){
-    if (!name) return "";
-    var cleaned = name
-      .replace(/\(.*?\)/g,' ')
-      .replace(/\b(microsoft|google|apple|samsung|amazon|ibm|nuance|acapela|cereproc|ivona|polly)\b/gi,' ')
-      .replace(/\b(desktop|online|natural|neural|enhanced|premium|compact|eloquence|vocalizer|voice|english|en-us|en-gb|us|uk|american|british|australian|canadian|indian|irish|scottish|welsh|male|female|man|woman|girl|boy|younger|older|adult|child|kid|teen|young|old)\b/gi,' ')
-      .replace(/[-–—_,.]/g,' ')
-      .replace(/\s+/g,' ').trim();
-    if (!cleaned) return "";
-    var parts = cleaned.split(' ').filter(Boolean);
-    // Prefer a capitalised personal name token
-    for (var i=0;i<parts.length;i++){
-      var p = parts[i].replace(/[^A-Za-zÀ-ÿ'’-]/g,'');
-      if (p && p.length>1) return p.charAt(0).toUpperCase()+p.slice(1);
-    }
-    return "";
-  }
-
-  function regionLabel(v){
-    var lang = (v.lang||'').toLowerCase().replace('_','-');
-    if (REGION_BY_LANG[lang]) return REGION_BY_LANG[lang];
-    var nameL = (v.name||'').toLowerCase();
-    if (/\buk\b|united kingdom|great britain|british/.test(nameL)) return 'British';
-    if (/\bus\b|united states|american/.test(nameL)) return 'American';
-    if (/australia/.test(nameL)) return 'Australian';
-    if (/canada/.test(nameL)) return 'Canadian';
-    if (/ireland|irish/.test(nameL)) return 'Irish';
-    if (/india/.test(nameL)) return 'Indian';
-    if (/scotland|scottish/.test(nameL)) return 'Scottish';
-    if (/wales|welsh/.test(nameL)) return 'Welsh';
-    if (/new zealand/.test(nameL)) return 'New Zealand';
-    if (/south africa/.test(nameL)) return 'South African';
-    var base = lang.split('-')[0];
-    if (LANG_BY_CODE[base]) return LANG_BY_CODE[base];
-    if (lang) return lang.toUpperCase();
-    return 'International';
-  }
-
-  function friendlyVoiceLabel(v){
-    var name = v.name||'';
-    var nameL = name.toLowerCase();
-    var persona = extractPersona(name);
-    var personaL = persona.toLowerCase();
-    var region = regionLabel(v);
-
-    var gender = '';
-    if (/\bfemale\b/.test(nameL)) gender = 'Woman';
-    else if (/\bmale\b/.test(nameL)) gender = 'Man';
-    else if (FEMALE_NAMES.indexOf(personaL)!==-1) gender = 'Woman';
-    else if (MALE_NAMES.indexOf(personaL)!==-1) gender = 'Man';
-    else {
-      // scan full name for a known first name anywhere
-      var tokens = nameL.replace(/[^a-zà-ÿ ]/g,' ').split(/\s+/);
-      for (var i=0;i<tokens.length;i++){
-        if (FEMALE_NAMES.indexOf(tokens[i])!==-1){ gender='Woman'; if(!persona) persona=tokens[i]; break; }
-        if (MALE_NAMES.indexOf(tokens[i])!==-1){ gender='Man'; if(!persona) persona=tokens[i]; break; }
-      }
-    }
-
-    var isYounger = YOUNGER_NAMES.indexOf(personaL)!==-1 || /\bana\b/.test(nameL);
-    // Microsoft Ana is explicitly a younger girl voice; Aria/Jenny read younger adult
-    var age = '';
-    if (gender==='Woman' && isYounger) age = 'Younger ';
-    if (gender==='Man' && (personaL==='ryan' || personaL==='liam' || personaL==='noah')) age = 'Younger ';
-
-    var style = '';
-    if (/natural/.test(nameL)) style = ' · Natural';
-    // Build main label
-    var main;
-    if (region==='British' && gender==='Man') main = 'Great British Man';
-    else if (region==='British' && gender==='Woman') main = 'Great British Woman';
-    else if (gender) main = region + ' ' + age + gender;
-    else main = region + ' Voice';
-
-    if (persona && main.toLowerCase().indexOf(personaL)===-1){
-      // Don't duplicate if persona is just a generic word
-      main = main + ' — ' + persona.charAt(0).toUpperCase()+persona.slice(1);
-    }
-    return main + style;
-  }
-
-  function updateVoiceDetail(){
-    if (!voiceDetail) return;
-    if (!selectedVoice){
-      voiceDetail.innerHTML = 'Using your browser&rsquo;s default voice. Pick a description above to change it — e.g. <strong>Great British Man</strong> or <strong>Younger Woman</strong>.';
-      return;
-    }
-    var friendly = friendlyVoiceLabel(selectedVoice);
-    voiceDetail.innerHTML = '<strong>'+friendly.replace(/</g,'&lt;')+'</strong> · System voice: '+ (selectedVoice.name||'').replace(/</g,'&lt;') + ' ('+(selectedVoice.lang||'')+')' + (selectedVoice.localService ? ' · On-device' : ' · Online');
-  }
-
-  function loadVoices(){
-    if (!('speechSynthesis' in window)) return;
-    voices = speechSynthesis.getVoices() || [];
-    if (!voices.length) return;
-    var prev = voiceSelect.value;
-    voiceSelect.innerHTML = "";
-    var def = document.createElement('option'); def.value=""; def.textContent="Default voice — your browser's pick"; voiceSelect.appendChild(def);
-    // Prefer English voices first, keep all
-    var sorted = voices.slice().sort(function(a,b){
-      var ae = /^en/i.test(a.lang)?0:1, be = /^en/i.test(b.lang)?0:1;
-      return ae-be || friendlyVoiceLabel(a).localeCompare(friendlyVoiceLabel(b)) || a.name.localeCompare(b.name);
-    });
-    var seen = {};
-    sorted.forEach(function(v){
-      var label = friendlyVoiceLabel(v);
-      var base = label;
-      var n = (seen[base]||0) + 1; seen[base]=n;
-      if (n>1) label = base + ' ' + n;
-      var o=document.createElement('option');
-      o.value=v.name+"||"+v.lang; o.textContent=label;
-      o.title = v.name + " ("+v.lang+")";
-      voiceSelect.appendChild(o);
-    });
-    if (prev) voiceSelect.value = prev;
-    applyVoiceSelection();
-  }
-  function applyVoiceSelection(){
-    var val = voiceSelect.value;
-    if (!val){ selectedVoice=null; updateVoiceDetail(); return; }
-    var parts = val.split("||");
-    selectedVoice = voices.find(function(v){ return v.name===parts[0] && v.lang===parts[1]; }) || null;
-    updateVoiceDetail();
-  }
-  if ('speechSynthesis' in window){
-    loadVoices();
-    speechSynthesis.onvoiceschanged = loadVoices;
-  }
-  voiceSelect.addEventListener('change', function(){
-    applyVoiceSelection();
-    if (isPlaying && !isPaused){ restartFromWord(currentWord); }
-  });
+  var allWords = [];
+  var lastTickerWord = -1;
+  var rateFactor = 1;
+  var activeWordEnds = null;
+  var activeCharTotal = 0;
+  var activeSpokenWords = 0;
 
   // ---------- File handling ----------
   function showError(msg){ errorBox.textContent = msg; errorBox.classList.add('show'); }
@@ -608,6 +468,8 @@ body{overflow:hidden !important}
   }
 
   function renderDoc(){
+    allWords = []; chunks.forEach(function(ch){ ch.words.forEach(function(w){ allWords.push(w); }); });
+    lastTickerWord = -1;
     docTitle.textContent = doc.name;
     metaPages.textContent = doc.numPages + (doc.numPages===1 ? " page" : " pages");
     metaWords.textContent = doc.totalWords.toLocaleString() + " words";
@@ -665,6 +527,9 @@ body{overflow:hidden !important}
     currentWord = wordIdx;
     chunkStartWord = wordIdx;
     activeUtteranceText = textToSpeak;
+    activeWordEnds = []; activeCharTotal = textToSpeak.length;
+    (function(){ var pos = 0; textToSpeak.split(/\s+/).filter(Boolean).forEach(function(w){ var i = textToSpeak.indexOf(w, pos); if (i < 0) i = pos; activeWordEnds.push(i + w.length); pos = i + w.length; }); })();
+    activeSpokenWords = activeWordEnds.length;
     chunkStartedAt = Date.now();
     var seq = ++utteranceSeq;
     speechSynthesis.cancel();
@@ -673,12 +538,19 @@ body{overflow:hidden !important}
       if (seq !== utteranceSeq) return;
       var u = new SpeechSynthesisUtterance(textToSpeak);
       u.rate = rate; u.pitch = 1;
-      if (selectedVoice) u.voice = selectedVoice;
       u.onboundary = function(e){
         if (seq !== utteranceSeq) return;
         if (typeof e.charIndex === 'number'){
           var spoken = textToSpeak.slice(0, e.charIndex).split(/\s+/).filter(Boolean).length;
           currentWord = Math.min(chunkStartWord + spoken, doc.totalWords);
+          if (e.charIndex > 0 && activeCharTotal > 0){
+            var elB = (Date.now() - chunkStartedAt) / 1000;
+            if (elB > 0.3){
+              var baseCps = activeCharTotal / ((activeSpokenWords / wps(rate)) || 1);
+              var nf = (e.charIndex / elB) / baseCps;
+              if (nf > 0.6 && nf < 1.6) rateFactor = rateFactor * 0.6 + nf * 0.4;
+            }
+          }
           updateProgressUI();
         }
       };
@@ -719,15 +591,19 @@ body{overflow:hidden !important}
       // Interpolate word position inside current chunk between boundary events
       var ch = chunks[currentChunkIdx];
       if (ch){
-        var chunkDurMs = (ch.wordCount / wps(rate)) * 1000;
         var elapsedInChunk = Date.now() - chunkStartedAt;
-        // Only nudge forward if boundary events are stale (some browsers fire few boundaries)
-        var estWord = chunkStartWord + Math.floor((elapsedInChunk/1000) * wps(rate));
-        var chunkEnd = ch.startWord + ch.wordCount;
-        if (estWord > currentWord && estWord < chunkEnd) { currentWord = estWord; }
+        if (activeWordEnds && activeWordEnds.length){
+          var cps = activeCharTotal / ((activeSpokenWords / wps(rate)) || 1);
+          var estChar = (elapsedInChunk/1000) * cps * rateFactor;
+          var wi = 0;
+          while (wi < activeWordEnds.length && activeWordEnds[wi] < estChar) wi++;
+          var estWord = chunkStartWord + Math.min(wi, activeSpokenWords - 1);
+          var chunkEnd = ch.startWord + ch.wordCount;
+          if (estWord > currentWord && estWord < chunkEnd) { currentWord = estWord; }
+        }
       }
       updateProgressUI();
-    }, 250);
+    }, 120);
   }
   function stopTick(){ if (tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
 
@@ -811,6 +687,24 @@ body{overflow:hidden !important}
     }
   }
 
+  function renderTicker(){
+    if (!tickerTrack) return;
+    if (!doc || !allWords.length){
+      if (lastTickerWord !== -2){ tickerTrack.innerHTML = '<span class="tk-idle">The words being read will appear here.</span>'; lastTickerWord = -2; }
+      return;
+    }
+    var cur = Math.max(0, Math.min(currentWord, allWords.length - 1));
+    if (cur === lastTickerWord) return;
+    lastTickerWord = cur;
+    var from = Math.max(0, cur - 6), to = Math.min(allWords.length - 1, cur + 6);
+    var html = "";
+    for (var i = from; i <= to; i++){
+      var cls = i < cur - 1 ? "tk-done" : i === cur - 1 ? "tk-prev" : i === cur ? "tk-cur" : i === cur + 1 ? "tk-next" : "tk-up";
+      html += '<span class="tk-w ' + cls + '">' + allWords[i].replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span> ';
+    }
+    tickerTrack.innerHTML = html;
+  }
+
   // ---------- UI updates ----------
   function updatePlayUI(){
     var showPause = isPlaying && !isPaused;
@@ -845,6 +739,7 @@ body{overflow:hidden !important}
     timeTotal.textContent = fmt(total);
     timeRemaining.textContent = "−"+fmt(Math.max(0,total-el))+" remaining";
     metaDuration.textContent = "≈ " + fmt(total) + " at " + rate + "×";
+    renderTicker();
     var idx = chunkIndexForWord(Math.min(currentWord, doc.totalWords-1));
     if (idx !== currentChunkIdx && isPlaying){ /* boundary-driven highlight handled in speak */ }
     if (!isPlaying) pageLabel.textContent = "PAGE " + (chunks[idx]?chunks[idx].page:1) + " / " + doc.numPages;
@@ -873,7 +768,7 @@ body{overflow:hidden !important}
 
   speedGroup.addEventListener('click', function(e){
     var btn = e.target.closest('.speed-btn'); if(!btn) return;
-    rate = parseFloat(btn.dataset.rate);
+    rate = parseFloat(btn.dataset.rate); rateFactor = 1;
     speedGroup.querySelectorAll('.speed-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
     updateProgressUI();
     if (isPlaying && !isPaused) restartFromWord(currentWord);
