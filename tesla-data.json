@@ -1,35 +1,35 @@
 {
-  "asOf": "Dec 16, 2026, 7:31 PM PT",
-  "asOfShort": "DEC 16, 7:31 PM PT",
+  "asOf": "Dec 17, 2026, 6:12 AM PT",
+  "asOfShort": "DEC 17, 6:12 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 69,
-      "usable": 69,
-      "range": 208,
+      "batt": 64,
+      "usable": 64,
+      "range": 192,
       "limit": 88,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.7",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
-      "tempIn": 68,
-      "tempOut": 61,
+      "tempIn": 72,
+      "tempOut": 70,
       "tires": [
-        "51.9",
+        "51.5",
         "50.4",
         "50.8",
         "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 88%"
       ],
-      "idealRange": 208,
+      "idealRange": 192,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "Off",
+      "schedMode": "StartAt",
       "energyAdded": 38.24,
       "milesAdded": 101.5,
       "tempSetDriver": 68,
@@ -83,22 +83,22 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-16 19:31:52"
+      "carDataAt": "2026-12-17 06:12:26"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 69,
       "usable": 69,
-      "range": 208,
+      "range": 209,
       "limit": 80,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 117,
-      "tempOut": 85,
+      "tempIn": 57,
+      "tempOut": 60,
       "tires": [
         "45.0",
         "44.6",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 208,
+      "idealRange": 209,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-16 13:51:56"
+      "carDataAt": "2026-12-17 06:03:44"
     }
   }
 }
