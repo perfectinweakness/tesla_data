@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 16, 2026, 4:14 PM PT",
-  "asOfShort": "DEC 16, 4:14 PM PT",
+  "asOf": "Dec 16, 2026, 7:31 PM PT",
+  "asOfShort": "DEC 16, 7:31 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 70,
-      "usable": 70,
-      "range": 213,
+      "batt": 69,
+      "usable": 69,
+      "range": 208,
       "limit": 88,
       "state": "Online",
       "online": true,
       "charging": "Disconnected",
-      "sw": "2026.44.3.2",
+      "sw": "2026.44.25.7",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
-      "tempIn": 79,
-      "tempOut": 78,
+      "tempIn": 68,
+      "tempOut": 61,
       "tires": [
-        "52.9",
-        "51.5",
-        "51.5",
-        "51.5"
+        "51.9",
+        "50.4",
+        "50.8",
+        "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 88%"
       ],
-      "idealRange": 213,
+      "idealRange": 208,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 38.24,
       "milesAdded": 101.5,
       "tempSetDriver": 68,
@@ -68,11 +68,11 @@
         0
       ],
       "swUpdate": {
-        "status": "installing",
-        "version": "2026.44.25.7",
-        "download": 100,
-        "install": 10,
-        "durationSec": 1800
+        "status": "",
+        "version": "",
+        "download": 0,
+        "install": 1,
+        "durationSec": 2700
       },
       "tpmsWarn": [
         "",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-16 16:14:52"
+      "carDataAt": "2026-12-16 19:31:52"
     },
     "my": {
       "name": "Why not?",
