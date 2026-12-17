@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 17, 2026, 10:50 AM PT",
-  "asOfShort": "DEC 17, 10:50 AM PT",
+  "asOf": "Dec 17, 2026, 11:07 AM PT",
+  "asOfShort": "DEC 17, 11:07 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,12 +9,12 @@
       "usable": 64,
       "range": 192,
       "limit": 88,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25.7",
       "last": "+38.24 kWh \u00b7 +102 mi \u00b7 $13.00",
-      "tempIn": 82,
+      "tempIn": 80,
       "tempOut": 84,
       "tires": [
         "51.5",
@@ -24,7 +24,7 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 88%"
@@ -52,10 +52,10 @@
       "milesAdded": 101.5,
       "tempSetDriver": 68,
       "tempSetPass": 68,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
-      "fan": 0,
+      "fan": 3,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,21 +83,21 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-17 10:50:14"
+      "carDataAt": "2026-12-17 11:07:26"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 69,
       "usable": 69,
-      "range": 209,
+      "range": 208,
       "limit": 80,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 32,
+      "tempIn": 107,
       "tempOut": 80,
       "tires": [
         "45.0",
@@ -107,12 +107,12 @@
       ],
       "log": [
         "$ tesla status --vehicle why-not",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 209,
+      "idealRange": 208,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-17 10:48:18"
+      "carDataAt": "2026-12-17 10:58:45"
     }
   }
 }
