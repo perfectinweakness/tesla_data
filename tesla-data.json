@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 19, 2026, 7:42 AM PT",
-  "asOfShort": "DEC 19, 7:42 AM PT",
+  "asOf": "Dec 19, 2026, 9:53 AM PT",
+  "asOfShort": "DEC 19, 9:53 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,13 +9,13 @@
       "usable": 85,
       "range": 257,
       "limit": 85,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Complete",
       "sw": "2026.44.25.7",
-      "last": "+48.90 kWh \u00b7 +130 mi \u00b7 $16.63",
-      "tempIn": 80,
-      "tempOut": 79,
+      "last": "+48.80 kWh \u00b7 +130 mi \u00b7 $16.59",
+      "tempIn": 32,
+      "tempOut": 90,
       "tires": [
         "51.5",
         "50.8",
@@ -24,7 +24,7 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... complete",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
@@ -41,14 +41,14 @@
       "chargerKw": 0.0,
       "voltage": 0,
       "ampsActual": 0,
-      "ampsPilot": 32,
+      "ampsPilot": 48,
       "chargeRateMph": 0.0,
-      "ampsSet": 32,
-      "ampsRequest": 32,
-      "ampsRequestMax": 32,
+      "ampsSet": 48,
+      "ampsRequest": 48,
+      "ampsRequestMax": 48,
       "minsToFull": null,
       "schedMode": "StartAt",
-      "energyAdded": 48.9,
+      "energyAdded": 48.8,
       "milesAdded": 129.5,
       "tempSetDriver": 68,
       "tempSetPass": 68,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-19 07:42:00"
+      "carDataAt": "2026-12-19 09:53:32"
     },
     "my": {
       "name": "Why not?",
@@ -92,13 +92,13 @@
       "usable": 69,
       "range": 208,
       "limit": 80,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 70,
-      "tempOut": 70,
+      "tempIn": 32,
+      "tempOut": 80,
       "tires": [
         "45.0",
         "44.6",
@@ -107,7 +107,7 @@
       ],
       "log": [
         "$ tesla status --vehicle why-not",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-18 23:31:20"
+      "carDataAt": "2026-12-19 09:53:15"
     }
   }
 }
