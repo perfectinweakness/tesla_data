@@ -1,21 +1,21 @@
 {
-  "asOf": "Dec 20, 2026, 7:45 AM PT",
-  "asOfShort": "DEC 20, 7:45 AM PT",
+  "asOf": "Dec 20, 2026, 10:18 AM PT",
+  "asOfShort": "DEC 20, 10:18 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 73,
-      "usable": 73,
-      "range": 220,
+      "batt": 72,
+      "usable": 72,
+      "range": 217,
       "limit": 85,
       "state": "Online",
       "online": true,
       "charging": "Disconnected",
-      "sw": "2026.44.25.7",
+      "sw": "2026.44.25.8",
       "last": "+48.65 kWh \u00b7 +129 mi \u00b7 $16.54",
-      "tempIn": 73,
-      "tempOut": 72,
+      "tempIn": 72,
+      "tempOut": 85,
       "tires": [
         "52.6",
         "51.5",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 220,
+      "idealRange": 217,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -52,10 +52,10 @@
       "milesAdded": 129.0,
       "tempSetDriver": 69,
       "tempSetPass": 69,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
-      "fan": 0,
+      "fan": 3,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -68,11 +68,11 @@
         0
       ],
       "swUpdate": {
-        "status": "installing",
-        "version": "2026.44.25.8",
-        "download": 100,
-        "install": 10,
-        "durationSec": 1800
+        "status": "",
+        "version": "",
+        "download": 0,
+        "install": 1,
+        "durationSec": 2700
       },
       "tpmsWarn": [
         "",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-20 07:37:17"
+      "carDataAt": "2026-12-20 10:18:29"
     },
     "my": {
       "name": "Why not?",
