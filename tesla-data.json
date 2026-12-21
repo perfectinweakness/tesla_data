@@ -1,21 +1,21 @@
 {
-  "asOf": "Dec 20, 2026, 1:49 PM PT",
-  "asOfShort": "DEC 20, 1:49 PM PT",
+  "asOf": "Dec 20, 2026, 5:48 PM PT",
+  "asOfShort": "DEC 20, 5:48 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 48,
-      "usable": 48,
-      "range": 146,
+      "batt": 49,
+      "usable": 49,
+      "range": 148,
       "limit": 85,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.8",
       "last": "+48.65 kWh \u00b7 +129 mi \u00b7 $16.54",
-      "tempIn": 72,
-      "tempOut": 71,
+      "tempIn": 78,
+      "tempOut": 78,
       "tires": [
         "54.0",
         "52.2",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 146,
+      "idealRange": 148,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-20 13:49:05"
+      "carDataAt": "2026-12-20 17:48:12"
     },
     "my": {
       "name": "Why not?",
@@ -92,13 +92,13 @@
       "usable": 68,
       "range": 207,
       "limit": 80,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 108,
-      "tempOut": 77,
+      "tempIn": 76,
+      "tempOut": 65,
       "tires": [
         "45.0",
         "44.6",
@@ -107,7 +107,7 @@
       ],
       "log": [
         "$ tesla status --vehicle why-not",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
@@ -151,7 +151,7 @@
         0
       ],
       "swUpdate": {
-        "status": "available",
+        "status": "installing",
         "version": "2026.44.25.2",
         "download": 100,
         "install": 10,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-20 12:32:59"
+      "carDataAt": "2026-12-20 17:48:41"
     }
   }
 }
