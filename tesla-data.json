@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 20, 2026, 6:21 PM PT",
-  "asOfShort": "DEC 20, 6:21 PM PT",
+  "asOf": "Dec 21, 2026, 8:24 AM PT",
+  "asOfShort": "DEC 21, 8:24 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
       "batt": 49,
-      "usable": 49,
-      "range": 148,
+      "usable": 48,
+      "range": 147,
       "limit": 85,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.8",
       "last": "+48.65 kWh \u00b7 +129 mi \u00b7 $16.54",
-      "tempIn": 78,
-      "tempOut": 78,
+      "tempIn": 70,
+      "tempOut": 59,
       "tires": [
-        "54.0",
-        "52.2",
-        "52.9",
-        "52.2"
+        "51.9",
+        "50.4",
+        "50.4",
+        "50.0"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 148,
+      "idealRange": 147,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 48.65,
       "milesAdded": 129.0,
       "tempSetDriver": 68,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-20 17:48:12"
+      "carDataAt": "2026-12-21 08:24:38"
     },
     "my": {
       "name": "Why not?",
@@ -97,8 +97,8 @@
       "charging": "Disconnected",
       "sw": "2026.44.25.2",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 70,
-      "tempOut": 65,
+      "tempIn": 62,
+      "tempOut": 61,
       "tires": [
         "45.0",
         "44.6",
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-20 18:21:45"
+      "carDataAt": "2026-12-21 01:10:04"
     }
   }
 }
