@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 21, 2026, 4:01 PM PT",
-  "asOfShort": "DEC 21, 4:01 PM PT",
+  "asOf": "Dec 21, 2026, 5:35 PM PT",
+  "asOfShort": "DEC 21, 5:35 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -14,7 +14,7 @@
       "charging": "Stopped",
       "sw": "2026.44.25.8",
       "last": "No charge added in last session",
-      "tempIn": 74,
+      "tempIn": 72,
       "tempOut": 70,
       "tires": [
         "51.5",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-21 16:01:35"
+      "carDataAt": "2026-12-21 17:35:19"
     },
     "my": {
       "name": "Why not?",
