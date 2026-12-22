@@ -1,35 +1,35 @@
 {
-  "asOf": "Dec 21, 2026, 6:26 PM PT",
-  "asOfShort": "DEC 21, 6:26 PM PT",
+  "asOf": "Dec 22, 2026, 7:54 AM PT",
+  "asOfShort": "DEC 22, 7:54 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 42,
-      "usable": 42,
-      "range": 126,
+      "batt": 37,
+      "usable": 36,
+      "range": 110,
       "limit": 85,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.8",
       "last": "No charge added in last session",
       "tempIn": 68,
-      "tempOut": 58,
+      "tempOut": 50,
       "tires": [
-        "51.5",
-        "50.4",
-        "50.4",
-        "50.0"
+        "50.8",
+        "49.3",
+        "49.7",
+        "49.3"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 85%"
       ],
-      "idealRange": 126,
+      "idealRange": 110,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -50,8 +50,8 @@
       "schedMode": "Off",
       "energyAdded": 0.0,
       "milesAdded": 0.0,
-      "tempSetDriver": 68,
-      "tempSetPass": 68,
+      "tempSetDriver": 69,
+      "tempSetPass": 69,
       "climateOn": false,
       "autoConditioning": false,
       "preconditioning": false,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-21 18:26:18"
+      "carDataAt": "2026-12-22 07:54:04"
     },
     "my": {
       "name": "Why not?",
@@ -97,8 +97,8 @@
       "charging": "Disconnected",
       "sw": "2026.44.25.2",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 108,
-      "tempOut": 70,
+      "tempIn": 48,
+      "tempOut": 51,
       "tires": [
         "45.0",
         "44.6",
@@ -133,8 +133,8 @@
       "schedMode": "Off",
       "energyAdded": 49.36,
       "milesAdded": 186.5,
-      "tempSetDriver": 68,
-      "tempSetPass": 68,
+      "tempSetDriver": 69,
+      "tempSetPass": 69,
       "climateOn": false,
       "autoConditioning": false,
       "preconditioning": false,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-21 12:40:17"
+      "carDataAt": "2026-12-22 00:12:20"
     }
   }
 }
