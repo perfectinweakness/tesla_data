@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 23, 2026, 11:45 AM PT",
-  "asOfShort": "DEC 23, 11:45 AM PT",
+  "asOf": "Dec 23, 2026, 12:46 PM PT",
+  "asOfShort": "DEC 23, 12:46 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -14,7 +14,7 @@
       "charging": "Disconnected",
       "sw": "2026.44.25.8",
       "last": "+60.63 kWh \u00b7 +161 mi \u00b7 $20.61",
-      "tempIn": 74,
+      "tempIn": 72,
       "tempOut": 75,
       "tires": [
         "51.1",
@@ -83,27 +83,27 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-23 11:45:13"
+      "carDataAt": "2026-12-23 12:33:49"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
       "batt": 68,
-      "usable": 68,
-      "range": 204,
+      "usable": 67,
+      "range": 202,
       "limit": 80,
       "state": "Offline",
       "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.2",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 104,
-      "tempOut": 68,
+      "tempIn": 84,
+      "tempOut": 65,
       "tires": [
-        "45.0",
-        "44.6",
-        "45.7",
-        "45.7"
+        "43.9",
+        "42.8",
+        "43.5",
+        "43.1"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 204,
+      "idealRange": 202,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-23 11:13:17"
+      "carDataAt": "2026-12-23 12:46:13"
     }
   }
 }
