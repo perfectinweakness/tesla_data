@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 25, 2026, 8:03 PM PT",
-  "asOfShort": "DEC 25, 8:03 PM PT",
+  "asOf": "Dec 26, 2026, 8:38 AM PT",
+  "asOfShort": "DEC 26, 8:38 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 80,
-      "usable": 80,
-      "range": 241,
+      "batt": 78,
+      "usable": 78,
+      "range": 236,
       "limit": 80,
       "state": "Online",
       "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25.12",
       "last": "No charge added in last session",
-      "tempIn": 76,
-      "tempOut": 72,
+      "tempIn": 32,
+      "tempOut": 55,
       "tires": [
         "51.1",
         "50.0",
-        "49.7",
-        "49.3"
+        "50.0",
+        "49.7"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 241,
+      "idealRange": 236,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -47,13 +47,13 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 0.0,
       "milesAdded": 0.0,
       "tempSetDriver": 67,
       "tempSetPass": 67,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
       "fan": 0,
       "defrostFront": false,
@@ -68,10 +68,10 @@
         0
       ],
       "swUpdate": {
-        "status": "downloading",
-        "version": "2026.44.25.12",
-        "download": 100,
-        "install": 100,
+        "status": "",
+        "version": "",
+        "download": 0,
+        "install": 1,
         "durationSec": 2700
       },
       "tpmsWarn": [
@@ -80,10 +80,10 @@
         "",
         ""
       ],
-      "userPresent": false,
+      "userPresent": true,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-25 20:03:01"
+      "carDataAt": "2026-12-26 08:38:13"
     },
     "my": {
       "name": "Why not?",
@@ -97,8 +97,8 @@
       "charging": "Disconnected",
       "sw": "2026.44.25.4",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 63,
-      "tempOut": 60,
+      "tempIn": 58,
+      "tempOut": 57,
       "tires": [
         "43.9",
         "42.4",
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-25 19:35:23"
+      "carDataAt": "2026-12-25 23:06:32"
     }
   }
 }
