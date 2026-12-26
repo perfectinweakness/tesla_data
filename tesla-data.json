@@ -1,35 +1,35 @@
 {
-  "asOf": "Dec 26, 2026, 9:55 AM PT",
-  "asOfShort": "DEC 26, 9:55 AM PT",
+  "asOf": "Dec 26, 2026, 10:55 AM PT",
+  "asOfShort": "DEC 26, 10:55 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
       "batt": 74,
-      "usable": 74,
-      "range": 223,
+      "usable": 73,
+      "range": 222,
       "limit": 80,
-      "state": "Online",
-      "online": true,
+      "state": "Offline",
+      "online": false,
       "charging": "Disconnected",
       "sw": "2026.44.25.12",
       "last": "No charge added in last session",
-      "tempIn": 66,
-      "tempOut": 64,
+      "tempIn": 71,
+      "tempOut": 72,
       "tires": [
         "51.1",
-        "50.4",
+        "50.0",
         "50.0",
         "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[ok] link .......... online",
+        "[--] link .......... offline (cached)",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 223,
+      "idealRange": 222,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -52,10 +52,10 @@
       "milesAdded": 0.0,
       "tempSetDriver": 67,
       "tempSetPass": 67,
-      "climateOn": true,
-      "autoConditioning": true,
+      "climateOn": false,
+      "autoConditioning": false,
       "preconditioning": false,
-      "fan": 3,
+      "fan": 0,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-26 09:55:28"
+      "carDataAt": "2026-12-26 10:46:33"
     },
     "my": {
       "name": "Why not?",
@@ -97,13 +97,13 @@
       "charging": "Disconnected",
       "sw": "2026.44.25.4",
       "last": "+49.36 kWh \u00b7 +186 mi \u00b7 $16.78",
-      "tempIn": 58,
-      "tempOut": 57,
+      "tempIn": 85,
+      "tempOut": 70,
       "tires": [
-        "43.9",
+        "44.2",
         "42.4",
         "44.2",
-        "43.9"
+        "43.5"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-25 23:06:32"
+      "carDataAt": "2026-12-26 10:55:48"
     }
   }
 }
