@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 26, 2026, 10:55 AM PT",
-  "asOfShort": "DEC 26, 10:55 AM PT",
+  "asOf": "Dec 26, 2026, 11:55 AM PT",
+  "asOfShort": "DEC 26, 11:55 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -9,13 +9,13 @@
       "usable": 73,
       "range": 222,
       "limit": 80,
-      "state": "Offline",
-      "online": false,
+      "state": "Online",
+      "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25.12",
       "last": "No charge added in last session",
-      "tempIn": 71,
-      "tempOut": 72,
+      "tempIn": 32,
+      "tempOut": 76,
       "tires": [
         "51.1",
         "50.0",
@@ -24,7 +24,7 @@
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
-        "[--] link .......... offline (cached)",
+        "[ok] link .......... online",
         "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
@@ -83,14 +83,14 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-26 10:46:33"
+      "carDataAt": "2026-12-26 11:55:16"
     },
     "my": {
       "name": "Why not?",
       "model": "Model Y",
-      "batt": 64,
-      "usable": 64,
-      "range": 192,
+      "batt": 62,
+      "usable": 62,
+      "range": 186,
       "limit": 80,
       "state": "Offline",
       "online": false,
@@ -101,9 +101,9 @@
       "tempOut": 70,
       "tires": [
         "44.2",
-        "42.4",
+        "43.5",
         "44.2",
-        "43.5"
+        "43.9"
       ],
       "log": [
         "$ tesla status --vehicle why-not",
@@ -112,7 +112,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 192,
+      "idealRange": 186,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -166,7 +166,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-26 10:55:48"
+      "carDataAt": "2026-12-26 11:20:00"
     }
   }
 }
