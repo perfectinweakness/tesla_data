@@ -1,25 +1,25 @@
 {
-  "asOf": "Dec 27, 2026, 2:03 PM PT",
-  "asOfShort": "DEC 27, 2:03 PM PT",
+  "asOf": "Dec 27, 2026, 4:43 PM PT",
+  "asOfShort": "DEC 27, 4:43 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 69,
-      "usable": 69,
-      "range": 207,
+      "batt": 67,
+      "usable": 67,
+      "range": 203,
       "limit": 80,
       "state": "Online",
       "online": true,
       "charging": "Disconnected",
       "sw": "2026.44.25.12",
       "last": "No charge added in last session",
-      "tempIn": 67,
-      "tempOut": 70,
+      "tempIn": 81,
+      "tempOut": 73,
       "tires": [
-        "52.6",
+        "51.1",
         "51.5",
-        "51.5",
+        "50.0",
         "51.1"
       ],
       "log": [
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 80%"
       ],
-      "idealRange": 207,
+      "idealRange": 203,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -52,10 +52,10 @@
       "milesAdded": 0.0,
       "tempSetDriver": 67,
       "tempSetPass": 67,
-      "climateOn": false,
-      "autoConditioning": false,
+      "climateOn": true,
+      "autoConditioning": true,
       "preconditioning": false,
-      "fan": 0,
+      "fan": 2,
       "defrostFront": false,
       "defrostRear": false,
       "keeperMode": "off",
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-27 14:03:04"
+      "carDataAt": "2026-12-27 16:43:23"
     },
     "my": {
       "name": "Why not?",
