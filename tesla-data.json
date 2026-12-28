@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 28, 2026, 8:38 AM PT",
-  "asOfShort": "DEC 28, 8:38 AM PT",
+  "asOf": "Dec 28, 2026, 9:46 AM PT",
+  "asOfShort": "DEC 28, 9:46 AM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -11,21 +11,21 @@
       "limit": 90,
       "state": "Online",
       "online": true,
-      "charging": "Complete",
+      "charging": "Disconnected",
       "sw": "2026.44.25.12",
       "last": "+31.10 kWh \u00b7 +82 mi \u00b7 $10.57",
       "tempIn": 32,
-      "tempOut": 79,
+      "tempOut": 67,
       "tires": [
-        "51.9",
-        "51.1",
+        "52.2",
+        "50.4",
         "50.8",
-        "50.8"
+        "50.0"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
         "[ok] link .......... online",
-        "[ok] charge ....... complete",
+        "[ok] charge ....... disconnected",
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 90%"
       ],
@@ -33,11 +33,11 @@
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
-      "portDoorOpen": true,
+      "portDoorOpen": false,
       "portLatch": "Engaged",
-      "cable": "SAE",
+      "cable": "<invalid>",
       "fastCharger": false,
-      "fastChargerType": "ACSingleWireCAN",
+      "fastChargerType": "<invalid>",
       "chargerKw": 0.0,
       "voltage": 0,
       "ampsActual": 0,
@@ -47,7 +47,7 @@
       "ampsRequest": 48,
       "ampsRequestMax": 48,
       "minsToFull": null,
-      "schedMode": "StartAt",
+      "schedMode": "Off",
       "energyAdded": 31.1,
       "milesAdded": 82.5,
       "tempSetDriver": 67,
@@ -80,10 +80,10 @@
         "",
         ""
       ],
-      "userPresent": false,
+      "userPresent": true,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-28 08:38:02"
+      "carDataAt": "2026-12-28 09:46:14"
     },
     "my": {
       "name": "Why not?",
