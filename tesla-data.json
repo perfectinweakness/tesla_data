@@ -1,26 +1,26 @@
 {
-  "asOf": "Dec 28, 2026, 3:43 PM PT",
-  "asOfShort": "DEC 28, 3:43 PM PT",
+  "asOf": "Dec 28, 2026, 4:48 PM PT",
+  "asOfShort": "DEC 28, 4:48 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
-      "batt": 77,
-      "usable": 77,
-      "range": 230,
+      "batt": 83,
+      "usable": 83,
+      "range": 250,
       "limit": 90,
       "state": "Online",
       "online": true,
       "charging": "Charging",
       "sw": "2026.44.25.12",
-      "last": "+0.54 kWh \u00b7 +2 mi \u00b7 $0.18",
-      "tempIn": 73,
-      "tempOut": 68,
+      "last": "+8.10 kWh \u00b7 +22 mi \u00b7 $2.75",
+      "tempIn": 70,
+      "tempOut": 64,
       "tires": [
-        "52.9",
         "51.9",
-        "51.9",
-        "51.5"
+        "50.4",
+        "50.8",
+        "50.4"
       ],
       "log": [
         "$ tesla status --vehicle cyberwedgie",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 90%"
       ],
-      "idealRange": 230,
+      "idealRange": 250,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -39,17 +39,17 @@
       "fastCharger": false,
       "fastChargerType": "ACSingleWireCAN",
       "chargerKw": 7.0,
-      "voltage": 231,
+      "voltage": 236,
       "ampsActual": 32,
       "ampsPilot": 32,
-      "chargeRateMph": 17.6,
+      "chargeRateMph": 18.0,
       "ampsSet": 32,
       "ampsRequest": 32,
       "ampsRequestMax": 32,
-      "minsToFull": 120,
+      "minsToFull": 55,
       "schedMode": "StartAt",
-      "energyAdded": 0.54,
-      "milesAdded": 1.5,
+      "energyAdded": 8.1,
+      "milesAdded": 21.5,
       "tempSetDriver": 68,
       "tempSetPass": 68,
       "climateOn": false,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-28 15:43:41"
+      "carDataAt": "2026-12-28 16:48:49"
     },
     "my": {
       "name": "Why not?",
