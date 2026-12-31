@@ -1,6 +1,6 @@
 {
-  "asOf": "Dec 30, 2026, 8:14 PM PT",
-  "asOfShort": "DEC 30, 8:14 PM PT",
+  "asOf": "Dec 30, 2026, 10:29 PM PT",
+  "asOfShort": "DEC 30, 10:29 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
@@ -13,7 +13,7 @@
       "online": false,
       "charging": "Complete",
       "sw": "2026.44.25.12",
-      "last": "+21.94 kWh \u00b7 +58 mi \u00b7 $7.46",
+      "last": "+21.81 kWh \u00b7 +58 mi \u00b7 $7.42",
       "tempIn": 59,
       "tempOut": 59,
       "tires": [
@@ -48,7 +48,7 @@
       "ampsRequestMax": 32,
       "minsToFull": null,
       "schedMode": "Off",
-      "energyAdded": 21.94,
+      "energyAdded": 21.81,
       "milesAdded": 58.0,
       "tempSetDriver": 68,
       "tempSetPass": 68,
@@ -69,7 +69,7 @@
       ],
       "swUpdate": {
         "status": "downloading_wifi_wait",
-        "version": "2026.44.25.15",
+        "version": "2026.44.25.16",
         "download": 0,
         "install": 1,
         "durationSec": 2700
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-30 20:14:46"
+      "carDataAt": "2026-12-30 22:29:19"
     },
     "my": {
       "name": "Why not?",
