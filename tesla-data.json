@@ -1,21 +1,21 @@
 {
-  "asOf": "Jan 1, 2027, 8:24 AM PT",
-  "asOfShort": "JAN 1, 8:24 AM PT",
+  "asOf": "Jan 1, 2027, 8:23 PM PT",
+  "asOfShort": "JAN 1, 8:23 PM PT",
   "vehicles": {
     "ct": {
       "name": "CyberWedgie",
       "model": "Cybertruck",
       "batt": 87,
-      "usable": 87,
-      "range": 260,
+      "usable": 86,
+      "range": 259,
       "limit": 87,
       "state": "Offline",
       "online": false,
       "charging": "Complete",
       "sw": "2026.44.25.12",
-      "last": "+21.81 kWh \u00b7 +58 mi \u00b7 $7.42",
-      "tempIn": 59,
-      "tempOut": 59,
+      "last": "+21.75 kWh \u00b7 +58 mi \u00b7 $7.40",
+      "tempIn": 57,
+      "tempOut": 56,
       "tires": [
         "49.7",
         "49.0",
@@ -29,7 +29,7 @@
         "[ok] schedule ..... 9:00 PM",
         "[ok] limit ........ 87%"
       ],
-      "idealRange": 260,
+      "idealRange": 259,
       "limitStd": 80,
       "limitMin": 50,
       "limitMax": 100,
@@ -48,8 +48,8 @@
       "ampsRequestMax": 32,
       "minsToFull": null,
       "schedMode": "Off",
-      "energyAdded": 21.81,
-      "milesAdded": 58.0,
+      "energyAdded": 21.75,
+      "milesAdded": 57.5,
       "tempSetDriver": 68,
       "tempSetPass": 68,
       "climateOn": false,
@@ -83,7 +83,7 @@
       "userPresent": false,
       "valet": false,
       "remoteStart": false,
-      "carDataAt": "2026-12-30 22:29:19"
+      "carDataAt": "2027-01-01 20:23:37"
     },
     "my": {
       "name": "Why not?",
